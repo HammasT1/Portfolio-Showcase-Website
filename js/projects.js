@@ -43,6 +43,12 @@ window.App = window.App || {};
     }
   }
 
+  // <source> pair for a project's demo clip: WebM first (smaller), MP4
+  // fallback for Safari/iOS.
+  function videoSources(base) {
+    return `<source src="${base}.webm" type="video/webm" /><source src="${base}.mp4" type="video/mp4" />`;
+  }
+
   function buildCardMarkup(project) {
     const hasRealImage = Boolean(project.image);
     const img =
@@ -57,8 +63,21 @@ window.App = window.App || {};
         aria-label="Open case study: ${project.title}">
         <div class="project-card__media">
           <span class="project-card__index">${project.index} / 0${App.projectsData.length}</span>
+          ${
+            project.video
+              ? `<span class="project-card__video-badge" aria-hidden="true">
+                   <svg width="10" height="10" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+                   Preview
+                 </span>`
+              : ''
+          }
           <div class="project-card__media-inner" data-parallax-media>
             <img class="project-card__placeholder-img${hasRealImage ? ' has-real-image' : ''}" src="${img}" alt="${project.title} preview" loading="lazy" />
+            ${
+              project.video
+                ? `<video class="project-card__video" muted loop playsinline preload="none" aria-hidden="true" tabindex="-1">${videoSources(project.video)}</video>`
+                : ''
+            }
           </div>
           <div class="project-card__glow" aria-hidden="true"></div>
         </div>
@@ -100,6 +119,68 @@ window.App = window.App || {};
 
     list.innerHTML = App.projectsData.map(buildCardMarkup).join('');
     if (countEl) countEl.textContent = String(App.projectsData.length).padStart(2, '0');
+  }
+
+  /**
+   * Demo-clip previews. Desktop: the clip fades in over the screenshot and
+   * plays while the card is hovered, then rewinds on leave. Touch: no
+   * hover, so the clip plays while the card is mostly on screen instead.
+   * Clips use preload="none", so nothing downloads until first needed.
+   * Skipped under reduced motion (the case study still has the clip, with
+   * controls, so it's opt-in there).
+   */
+  function addCardVideos() {
+    if (App.utils.prefersReducedMotion()) return;
+
+    const play = (card, video) => {
+      const p = video.play();
+      if (p && p.catch) p.catch(() => {});
+      card.classList.add('is-video-active');
+    };
+    const pause = (card, video, rewind) => {
+      video.pause();
+      card.classList.remove('is-video-active');
+      if (rewind) {
+        // Rewind after the fade-out so the jump isn't visible.
+        setTimeout(() => {
+          if (!card.classList.contains('is-video-active')) video.currentTime = 0;
+        }, 400);
+      }
+    };
+
+    // Only reveal once frames are actually painting — avoids a blank flash
+    // while the clip loads on first hover.
+    document.querySelectorAll('.project-card__video').forEach((video) => {
+      const card = video.closest('.project-card');
+      video.addEventListener('playing', () => card.classList.add('is-video-ready'));
+    });
+
+    if (App.utils.isTouchDevice()) {
+      const observer = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            const card = entry.target;
+            const video = card.querySelector('.project-card__video');
+            if (entry.isIntersecting) play(card, video);
+            else pause(card, video, false);
+          });
+        },
+        { threshold: 0.6 }
+      );
+      document.querySelectorAll('.project-card').forEach((card) => {
+        if (card.querySelector('.project-card__video')) observer.observe(card);
+      });
+      return;
+    }
+
+    document.querySelectorAll('.project-card').forEach((card) => {
+      const video = card.querySelector('.project-card__video');
+      if (!video) return;
+      card.addEventListener('mouseenter', () => play(card, video));
+      card.addEventListener('mouseleave', () => pause(card, video, true));
+      card.addEventListener('focus', () => play(card, video));
+      card.addEventListener('blur', () => pause(card, video, true));
+    });
   }
 
   function addCardInteractions() {
@@ -324,6 +405,20 @@ window.App = window.App || {};
       </div>
 
       <div class="container">
+        ${
+          project.video
+            ? `<div class="project-detail__section">
+          <span class="project-detail__section-label">In Action</span>
+          <div class="project-detail__section-body">
+            <div class="project-detail__video-frame">
+              <video class="project-detail__video" muted loop playsinline controls preload="metadata"
+                ${App.utils.prefersReducedMotion() ? '' : 'autoplay'}
+                aria-label="${project.title} demo recording">${videoSources(project.video)}</video>
+            </div>
+          </div>
+        </div>`
+            : ''
+        }
         <div class="project-detail__section">
           <span class="project-detail__section-label">The Challenge</span>
           <div class="project-detail__section-body"><p>${project.problem}</p></div>
@@ -486,6 +581,7 @@ window.App = window.App || {};
     if (!activeProject) return;
     const { originCard, project } = activeProject;
     const overlay = document.getElementById('project-detail');
+    overlay.querySelectorAll('video').forEach((v) => v.pause());
     const heroImg = document.getElementById('project-detail-hero-img');
     const reducedMotion = App.utils.prefersReducedMotion();
 
@@ -590,6 +686,7 @@ window.App = window.App || {};
   App.initProjects = () => {
     renderCards();
     addCardInteractions();
+    addCardVideos();
     addScrollEffects();
     bindOverlayClose();
   };

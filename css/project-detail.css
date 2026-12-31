@@ -183,3 +183,22 @@
   overflow: hidden;
   height: 100%;
 }
+
+/* "In Action" demo clip in the case study, framed like a phone. */
+.project-detail__video-frame {
+  width: min(100%, 340px);
+  padding: 10px;
+  border-radius: 36px;
+  background: var(--color-bg-elevated-2);
+  border: 1px solid var(--color-border-strong);
+  box-shadow: 0 0 0 1px rgba(179, 136, 255, 0.12),
+              0 24px 60px rgba(123, 63, 228, 0.35);
+}
+
+.project-detail__video {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 26px;
+  background: #000;
+}

@@ -24,6 +24,10 @@
    thumbnails and the case-study hero banner both use it, letterboxed
    (not cropped) since these are full device mockups, bezel included.
 
+   `video` (optional) is a path WITHOUT extension: both `<path>.webm`
+   and `<path>.mp4` must exist. It plays on card hover (or when scrolled
+   into view on touch devices) and in the case study's "In Action" section.
+
    `gallery` is intentionally empty for now — more real screens are
    coming later, and the "Screens" section just doesn't render until
    there's something real to put in it (see projects.js buildDetailMarkup)
@@ -93,6 +97,8 @@ App.projectsData = [
       code: 'https://github.com/HammasT1/starbucks_card_animation',
     },
     image: 'assets/projects/clean/starbucks-card-animation.png',
+    // Short demo clip (webm + mp4), converted from the GIF in the project's repo.
+    video: 'assets/projects/videos/starbucks-card-animation',
     gallery: [],
     imageSeed: 2,
   },
@@ -125,6 +131,8 @@ App.projectsData = [
       code: '#',
     },
     image: 'assets/projects/clean/dino-flutter.png',
+    // Short demo clip (webm + mp4), converted from the GIF in the project's repo.
+    video: 'assets/projects/videos/dino-flutter',
     gallery: [],
     imageSeed: 3,
   },
@@ -191,6 +199,8 @@ App.projectsData = [
       code: '#',
     },
     image: 'assets/projects/clean/nike-flutter.png',
+    // Short demo clip (webm + mp4), converted from the GIF in the project's repo.
+    video: 'assets/projects/videos/nike-shop',
     gallery: [],
     imageSeed: 5,
   },
@@ -224,6 +234,8 @@ App.projectsData = [
       code: '#',
     },
     image: 'assets/projects/clean/pour_flutter.png',
+    // Short demo clip (webm + mp4), converted from the GIF in the project's repo.
+    video: 'assets/projects/videos/pour',
     gallery: [],
     imageSeed: 6,
   },
@@ -290,6 +302,8 @@ App.projectsData = [
       code: '#',
     },
     image: 'assets/projects/clean/walletfx-flutter.png',
+    // Short demo clip (webm + mp4), converted from the GIF in the project's repo.
+    video: 'assets/projects/videos/walletfx',
     gallery: [],
     imageSeed: 8,
   },
