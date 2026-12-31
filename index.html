@@ -41,6 +41,7 @@
   <link rel="stylesheet" href="css/skills.css" />
   <link rel="stylesheet" href="css/projects.css" />
   <link rel="stylesheet" href="css/github.css" />
+  <link rel="stylesheet" href="css/command-palette.css" />
   <link rel="stylesheet" href="css/project-detail.css" />
   <link rel="stylesheet" href="css/timeline.css" />
   <link rel="stylesheet" href="css/education.css" />
@@ -96,11 +97,16 @@
           <li><a href="#experience">Experience</a></li>
           <li><a href="#education">Education</a></li>
           <li><a href="#contact">Contact</a></li>
+          <li class="nav-list__cmdk"><a href="#" data-cmdk-open>Quick menu</a></li>
           <li class="nav-list__resume"><a href="assets/resume/Muhammad_Hammas_Rasheed_Flutter_Developer_CV.pdf" download>Résumé ↓</a></li>
         </ul>
       </nav>
 
       <div class="nav-actions">
+        <button type="button" class="nav-cmdk" data-cmdk-open aria-label="Open command menu" aria-keyshortcuts="Control+K Meta+K">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+          <kbd data-cmdk-key>Ctrl K</kbd>
+        </button>
         <a href="assets/resume/Muhammad_Hammas_Rasheed_Flutter_Developer_CV.pdf" class="btn btn-ghost nav-resume" download aria-label="Download résumé (PDF)" data-magnetic><svg class="btn__icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg><span>Résumé</span></a>
         <a href="#contact" class="btn btn-primary nav-cta" data-magnetic>Let's talk</a>
       </div>
@@ -625,6 +631,7 @@
       </div>
       <div class="footer-bottom">
         <span>&copy; 2026 Muhammad Hammas Rasheed. All rights reserved.</span>
+        <button type="button" class="footer-cmdk-hint" data-cmdk-open>Press <kbd data-cmdk-key>Ctrl K</kbd> to jump anywhere</button>
         <a href="#hero" class="back-to-top" data-magnetic>Back to top ↑</a>
       </div>
     </div>
@@ -657,6 +664,7 @@
   <script src="js/timeline.js"></script>
   <script src="js/contact-form.js"></script>
   <script src="js/availability.js"></script>
+  <script src="js/command-palette.js"></script>
   <script src="js/main.js"></script>
 </body>
 </html>

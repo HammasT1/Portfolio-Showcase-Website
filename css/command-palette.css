@@ -1,0 +1,263 @@
+/* ==========================================================================
+   ⌘K command palette (js/command-palette.js), its header trigger, the
+   footer hint and the small confirmation toast.
+   ========================================================================== */
+
+.cmdk {
+  position: fixed;
+  inset: 0;
+  /* Above the case-study overlay and nav, below the custom cursor. */
+  z-index: 9500;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  padding: 14vh var(--container-pad) var(--space-md);
+}
+
+.cmdk[hidden] {
+  display: none;
+}
+
+.cmdk__backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(8, 3, 22, 0.62);
+  backdrop-filter: blur(6px);
+  opacity: 0;
+  transition: opacity 0.2s var(--ease-out-quart);
+}
+
+.cmdk__dialog {
+  position: relative;
+  width: min(640px, 100%);
+  max-height: 70vh;
+  display: flex;
+  flex-direction: column;
+  border-radius: var(--radius-lg);
+  background: var(--color-bg-elevated);
+  border: 1px solid rgba(179, 136, 255, 0.3);
+  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.55), 0 0 60px rgba(123, 63, 228, 0.25);
+  overflow: hidden;
+  opacity: 0;
+  transform: translateY(-10px) scale(0.98);
+  transition: opacity 0.2s var(--ease-out-quart), transform 0.25s var(--ease-out-quart);
+}
+
+.cmdk.is-open .cmdk__backdrop {
+  opacity: 1;
+}
+
+.cmdk.is-open .cmdk__dialog {
+  opacity: 1;
+  transform: none;
+}
+
+.cmdk__search {
+  display: flex;
+  align-items: center;
+  gap: var(--space-xs);
+  padding: var(--space-sm) var(--space-md);
+  border-bottom: 1px solid var(--color-border);
+  color: var(--color-accent);
+}
+
+.cmdk__input {
+  flex: 1;
+  min-width: 0;
+  background: none;
+  border: 0;
+  outline: none;
+  font-family: var(--font-body);
+  font-size: 1.05rem;
+  color: var(--color-text);
+}
+
+.cmdk__input::placeholder {
+  color: var(--color-text-dimmer);
+}
+
+.cmdk kbd,
+.nav-cmdk kbd,
+.footer-cmdk-hint kbd {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  padding: 2px 6px;
+  border-radius: 5px;
+  border: 1px solid var(--color-border-strong);
+  background: rgba(13, 6, 32, 0.6);
+  color: var(--color-text-dim);
+}
+
+.cmdk__list {
+  list-style: none;
+  margin: 0;
+  padding: var(--space-2xs);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-border-strong) transparent;
+}
+
+.cmdk__group {
+  padding: var(--space-xs) var(--space-sm) 6px;
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--color-text-dimmer);
+}
+
+.cmdk__item {
+  display: flex;
+  align-items: center;
+  gap: var(--space-xs);
+  padding: 10px var(--space-sm);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  color: var(--color-text-dim);
+}
+
+.cmdk__item.is-active {
+  background: rgba(179, 136, 255, 0.14);
+  color: var(--color-text);
+  box-shadow: inset 2px 0 0 var(--color-accent);
+}
+
+.cmdk__icon {
+  flex-shrink: 0;
+  color: var(--color-accent);
+}
+
+.cmdk__label {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cmdk__hint {
+  flex-shrink: 0;
+  max-width: 45%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  color: var(--color-text-dimmer);
+}
+
+.cmdk__empty {
+  padding: var(--space-lg) var(--space-md);
+  text-align: center;
+  color: var(--color-text-dim);
+}
+
+.cmdk__footer {
+  display: flex;
+  gap: var(--space-md);
+  padding: 10px var(--space-md);
+  border-top: 1px solid var(--color-border);
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  color: var(--color-text-dimmer);
+}
+
+.cmdk__footer kbd {
+  margin-right: 3px;
+}
+
+@media (max-width: 600px) {
+  .cmdk {
+    padding-top: 10vh;
+  }
+  .cmdk__footer,
+  .cmdk__esc {
+    display: none;
+  }
+}
+
+/* ---- Header trigger (desktop only; the mobile menu has its own link) ---- */
+.nav-cmdk {
+  display: none;
+  align-items: center;
+  gap: 8px;
+  height: 44px;
+  padding: 0 12px;
+  border-radius: var(--radius-full);
+  border: 1px solid var(--color-border-strong);
+  color: var(--color-text-dim);
+  transition: color var(--dur-fast) var(--ease-out-quart), border-color var(--dur-fast) var(--ease-out-quart);
+}
+
+.nav-cmdk:hover {
+  color: var(--color-text);
+  border-color: var(--color-accent);
+}
+
+@media (min-width: 1100px) {
+  .nav-cmdk {
+    display: inline-flex;
+  }
+}
+
+@media (min-width: 720px) {
+  .nav-list__cmdk {
+    display: none;
+  }
+}
+
+/* ---- Footer hint ---- */
+.footer-cmdk-hint {
+  display: none;
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  color: var(--color-text-dimmer);
+  transition: color var(--dur-fast) var(--ease-out-quart);
+}
+
+.footer-cmdk-hint:hover {
+  color: var(--color-text);
+}
+
+/* Keyboard shortcuts only make sense with a real keyboard/mouse. */
+@media (hover: hover) and (pointer: fine) {
+  .footer-cmdk-hint {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+}
+
+/* ---- Toast ---- */
+.cmdk-toast {
+  position: fixed;
+  left: 50%;
+  bottom: var(--space-lg);
+  z-index: 9600;
+  transform: translate(-50%, 20px);
+  padding: 10px 18px;
+  border-radius: var(--radius-full);
+  background: var(--color-bg-elevated-2);
+  border: 1px solid rgba(179, 136, 255, 0.35);
+  box-shadow: 0 14px 40px rgba(0, 0, 0, 0.45);
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  color: var(--color-text);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.25s var(--ease-out-quart), transform 0.25s var(--ease-out-quart);
+}
+
+.cmdk-toast.is-visible {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cmdk__backdrop,
+  .cmdk__dialog,
+  .cmdk-toast {
+    transition: none;
+  }
+}

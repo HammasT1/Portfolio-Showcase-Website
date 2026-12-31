@@ -54,6 +54,7 @@ window.App = window.App || {};
     App.initProjects();
     if (App.initGitHub) App.initGitHub();
     if (App.initAvailability) App.initAvailability();
+    if (App.initCommandPalette) App.initCommandPalette();
     App.initImageFade();
 
     // Scroll stays locked until the preloader hands off, whether that

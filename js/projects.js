@@ -909,6 +909,16 @@ window.App = window.App || {};
     });
   }
 
+  // Lets other modules (the ⌘K command palette) open a case study. The card
+  // is brought on screen first so the open morph starts from where it is.
+  App.openProjectById = (id) => {
+    const card = document.querySelector(`.project-card[data-project-id="${id}"]`);
+    if (!card || activeProject) return;
+    if (App.lenis) App.lenis.scrollTo(card, { immediate: true, offset: -120 });
+    else card.scrollIntoView({ block: 'center' });
+    requestAnimationFrame(() => openProject(card));
+  };
+
   App.initProjects = () => {
     renderCards();
     addCardInteractions();
