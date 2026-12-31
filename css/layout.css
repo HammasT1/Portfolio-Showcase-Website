@@ -134,14 +134,53 @@
   width: 100%;
 }
 
+.nav-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-xs);
+}
+
 .nav-cta {
   display: none;
 }
 
+/* Header résumé button is desktop-only (the mobile menu has its own
+   link); .btn.nav-resume beats .btn's later display rule. */
+.btn.nav-resume {
+  display: none;
+}
+
 @media (min-width: 720px) {
-  .nav-cta {
+  .nav-cta,
+  .btn.nav-resume {
     display: inline-flex;
   }
+  /* Desktop already has the header résumé button. */
+  .nav-list__resume {
+    display: none;
+  }
+}
+
+/* Download icon inside résumé buttons — nudges down on hover as a cue. */
+.btn__icon {
+  flex-shrink: 0;
+  transition: transform var(--dur-fast) var(--ease-out-quart);
+}
+
+.btn:hover .btn__icon {
+  transform: translateY(2px);
+}
+
+/* Résumé button in the hero: ghost style with a lavender tint so it
+   reads as the key secondary action recruiters look for. */
+.btn.btn-resume {
+  border-color: rgba(179, 136, 255, 0.45);
+  color: var(--color-accent);
+  background: rgba(179, 136, 255, 0.06);
+}
+
+.btn.btn-resume:hover {
+  background: rgba(179, 136, 255, 0.12);
 }
 
 .nav-toggle {
