@@ -63,40 +63,34 @@
   min-width: 0;
 }
 
-/* Portrait, stacked below the text on narrow viewports and positioned
-   beside the title from 900px up. Same two-layer construction as other
-   framed photos on the site: an outer wrapper carrying an ambient glow
-   allowed to bleed past the frame, and an inner frame that clips the
-   photo to rounded corners. */
+/* Portrait as a circular avatar, stacked below the text on narrow
+   viewports and beside the title from 900px up. Two layers: an outer
+   wrapper carrying an ambient glow allowed to bleed past the circle, and
+   an inner frame with a glowing lavender ring that clips the photo.
+   Sized off viewport HEIGHT as well as width so the whole hero (CTA
+   buttons included) still fits in one screen on short laptop displays
+   like 1366x768. */
 .hero__photo {
   display: block;
   position: relative;
   flex-shrink: 0;
   align-self: center;
-  aspect-ratio: 599 / 900;
-  /* Sized off viewport HEIGHT, not just width — a width-only clamp let
-     this get tall enough on short/wide viewports (a common laptop's
-     1366x768) to push the CTA buttons below the fold entirely, breaking
-     the "hero fits in one screen" premise the section is built around.
-     Capping by vh keeps the whole hero content column within reach
-     regardless of aspect ratio. On mobile the section is free to grow
-     past 100svh (it's a min-height, not a fixed one) so this stacks
-     below the text without clipping anything. */
-  height: clamp(200px, 40vh, 340px);
-  width: auto;
+  aspect-ratio: 1 / 1;
+  width: min(72vw, 300px, 42vh);
+  min-width: 200px;
 }
 
 @media (min-width: 900px) {
   .hero__photo {
-    align-self: auto;
-    height: clamp(240px, 54vh, 500px);
+    width: clamp(280px, 56vh, 480px);
   }
 }
 
 .hero__photo-glow {
   position: absolute;
-  inset: -18%;
-  background: radial-gradient(circle, rgba(123, 63, 228, 0.4) 0%, transparent 70%);
+  inset: -22%;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(123, 63, 228, 0.5) 0%, rgba(179, 136, 255, 0.14) 42%, transparent 70%);
   z-index: 0;
   pointer-events: none;
 }
@@ -104,22 +98,47 @@
 .hero__photo-frame {
   position: relative;
   z-index: 1;
-  aspect-ratio: 599 / 900;
-  border-radius: var(--radius-lg);
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
   overflow: hidden;
-  border: 1px solid var(--color-border-strong);
+  background: var(--color-bg-elevated);
+  box-shadow: 0 0 0 1px rgba(196, 170, 255, 0.25),
+              0 0 36px rgba(179, 136, 255, 0.45),
+              0 0 90px rgba(123, 63, 228, 0.35);
 }
 
 .hero__photo-frame img {
   width: 100%;
   height: 100%;
+  border-radius: 50%;
   object-fit: cover;
+  /* Frames head and shoulders: crop the tall portrait from near the top
+     and zoom slightly so the face fills the circle. */
+  object-position: 50% 18%;
   display: block;
+  transform: scale(1.08);
+  transform-origin: 48% 38%;
   transition: transform var(--dur-slow) var(--ease-out-quart);
 }
 
+/* Glowing lavender ring drawn as an overlay (masked to just the border)
+   so the zoomed photo underneath can never cover it. */
+.hero__photo-frame::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  padding: 5px;
+  background: var(--gradient-accent);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  pointer-events: none;
+}
+
 .hero__photo:hover .hero__photo-frame img {
-  transform: scale(1.04);
+  transform: scale(1.14);
 }
 
 .hero__eyebrow {
