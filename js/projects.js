@@ -53,22 +53,163 @@ window.App = window.App || {};
     return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
   }
 
-  // Tiny Dart highlighter for the case-study snippets: comments, strings,
-  // numbers, keywords and Capitalized types. Tokens are matched in one
-  // pass so a keyword inside a string or comment is never re-coloured.
+  // Small Dart highlighter for the case-study code: comments, strings,
+  // annotations, keywords, numbers, types and function calls. Tokens are
+  // matched in one pass, so a keyword inside a string or comment is never
+  // re-coloured. Snippets are highlighted line by line (none of them use
+  // multi-line strings or block comments), which keeps line numbers simple.
+  const DART_KEYWORDS =
+    'abstract|as|assert|async|await|break|case|catch|class|const|continue|covariant|default|factory|get|operator|set|typedef|do|dynamic|else|enum|extends|false|final|for|if|implements|import|in|is|late|mixin|new|null|on|override|required|return|static|super|switch|this|throw|true|try|var|void|while|with|yield|double|int|bool|num|String';
+  const DART_PATTERN = new RegExp(
+    [
+      '(\\/\\/[^\\n]*)', // 1 comment
+      "('(?:[^'\\\\]|\\\\.)*'|\"(?:[^\"\\\\]|\\\\.)*\")", // 2 string
+      '(@[A-Za-z_]\\w*)', // 3 annotation
+      `\\b(${DART_KEYWORDS})\\b`, // 4 keyword
+      '\\b(0x[0-9A-Fa-f]+|\\d+(?:\\.\\d+)?(?:e-?\\d+)?)\\b', // 5 number
+      '\\b([A-Z][A-Za-z0-9_]*)\\b', // 6 type
+      '\\b([a-z_][A-Za-z0-9_]*)(?=\\()', // 7 function call
+    ].join('|'),
+    'g'
+  );
+  const TOKEN_CLASSES = ['c', 's', 'a', 'k', 'n', 't', 'f'];
+
   function highlightDart(code) {
-    const pattern =
-      /(\/\/[^\n]*)|('(?:[^'\\]|\\.)*'|"(?:[^"\\]|\\.)*")|\b(final|const|var|return|if|else|class|static|double|int|bool|true|false|null|new|this)\b|\b(\d+(?:\.\d+)?|0x[0-9A-Fa-f]+)\b|\b([A-Z][A-Za-z0-9_]*)\b/g;
     let out = '';
     let last = 0;
-    code.replace(pattern, (match, comment, string, keyword, number, type, offset) => {
+    code.replace(DART_PATTERN, (match, ...groups) => {
+      const offset = groups[TOKEN_CLASSES.length];
+      const cls = TOKEN_CLASSES[groups.slice(0, TOKEN_CLASSES.length).findIndex((g) => g !== undefined)];
       out += escapeHtml(code.slice(last, offset));
-      const cls = comment ? 'c' : string ? 's' : keyword ? 'k' : number ? 'n' : 't';
       out += `<span class="tok-${cls}">${escapeHtml(match)}</span>`;
       last = offset + match.length;
       return match;
     });
     return out + escapeHtml(code.slice(last));
+  }
+
+  function codeLinesMarkup(code, startLine) {
+    return code
+      .split('\n')
+      .map(
+        (line, i) =>
+          `<span class="code-line"><span class="code-line__n" aria-hidden="true">${startLine + i}</span><span class="code-line__c">${highlightDart(line) || ' '}</span></span>`
+      )
+      .join('');
+  }
+
+  function buildSnippetsMarkup(project) {
+    const snippets = project.snippets;
+    const multi = snippets.length > 1;
+    const tabs = multi
+      ? `<div class="snippets__tabs" role="tablist" aria-label="Code excerpts">
+          ${snippets
+            .map(
+              (s, i) =>
+                `<button type="button" class="snippets__tab${i === 0 ? ' is-active' : ''}" role="tab" id="snip-tab-${i}" aria-controls="snip-panel-${i}" aria-selected="${i === 0}" tabindex="${i === 0 ? 0 : -1}" data-snippet-tab="${i}">${s.title}</button>`
+            )
+            .join('')}
+        </div>`
+      : '';
+
+    const panels = snippets
+      .map((s, i) => {
+        const url = `${project.source.repo}/blob/${project.source.ref}/${s.file}#L${s.start}-L${s.end}`;
+        return `
+        <div class="snippets__panel${i === 0 ? ' is-active' : ''}" ${multi ? `role="tabpanel" id="snip-panel-${i}" aria-labelledby="snip-tab-${i}"` : ''} data-snippet-panel="${i}" ${i === 0 ? '' : 'hidden'}>
+          <p class="snippets__caption">${s.caption}</p>
+          <figure class="code-block code-block--file">
+            <figcaption>
+              <span class="code-block__dots" aria-hidden="true"><i></i><i></i><i></i></span>
+              <span class="code-block__file" title="${s.file}">${s.file}</span>
+              <span class="code-block__lines">L${s.start}–${s.end}</span>
+              <span class="code-block__actions">
+                <button type="button" class="code-block__btn" data-copy-snippet="${i}" aria-label="Copy code">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                  <span>Copy</span>
+                </button>
+                <a class="code-block__btn" href="${url}" target="_blank" rel="noopener" aria-label="View these lines on GitHub">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M7 17L17 7M17 7H9M17 7V15"/></svg>
+                  <span>GitHub</span>
+                </a>
+              </span>
+            </figcaption>
+            <pre class="code-block__pre"><code>${codeLinesMarkup(s.code, s.start)}</code></pre>
+          </figure>
+        </div>`;
+      })
+      .join('');
+
+    return `
+      <div class="project-detail__section">
+        <span class="project-detail__section-label">Code Highlights</span>
+        <div class="project-detail__section-body snippets" data-snippets>
+          ${tabs}
+          ${panels}
+        </div>
+      </div>`;
+  }
+
+  // Tabs + copy buttons for the "Code Highlights" section. Called each time
+  // a case study opens, since its markup is rebuilt then.
+  function bindSnippetControls(root, project) {
+    const wrap = root.querySelector('[data-snippets]');
+    if (!wrap || !project.snippets) return;
+
+    const tabs = [...wrap.querySelectorAll('[data-snippet-tab]')];
+    const panels = [...wrap.querySelectorAll('[data-snippet-panel]')];
+    const select = (index, focus) => {
+      tabs.forEach((t, i) => {
+        const on = i === index;
+        t.classList.toggle('is-active', on);
+        t.setAttribute('aria-selected', String(on));
+        t.tabIndex = on ? 0 : -1;
+        if (on && focus) t.focus();
+      });
+      panels.forEach((p, i) => {
+        p.classList.toggle('is-active', i === index);
+        p.hidden = i !== index;
+      });
+    };
+    tabs.forEach((tab, i) => {
+      tab.addEventListener('click', () => select(i, false));
+      tab.addEventListener('keydown', (e) => {
+        if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+        e.preventDefault();
+        const next = (i + (e.key === 'ArrowRight' ? 1 : -1) + tabs.length) % tabs.length;
+        select(next, true);
+      });
+    });
+
+    wrap.querySelectorAll('[data-copy-snippet]').forEach((btn) => {
+      btn.addEventListener('click', async () => {
+        const text = project.snippets[Number(btn.dataset.copySnippet)].code;
+        const label = btn.querySelector('span');
+        try {
+          if (navigator.clipboard && window.isSecureContext) {
+            await navigator.clipboard.writeText(text);
+          } else {
+            // Fallback for http:// or file:// where the Clipboard API is off.
+            const ta = document.createElement('textarea');
+            ta.value = text;
+            ta.setAttribute('readonly', '');
+            ta.style.cssText = 'position:fixed;opacity:0;';
+            document.body.appendChild(ta);
+            ta.select();
+            document.execCommand('copy');
+            ta.remove();
+          }
+          label.textContent = 'Copied!';
+          btn.classList.add('is-copied');
+        } catch (err) {
+          label.textContent = 'Failed';
+        }
+        setTimeout(() => {
+          label.textContent = 'Copy';
+          btn.classList.remove('is-copied');
+        }, 1600);
+      });
+    });
   }
 
   function buildDiagramMarkup(diagram) {
@@ -506,6 +647,7 @@ window.App = window.App || {};
         </div>`
             : ''
         }
+        ${project.snippets && project.source ? buildSnippetsMarkup(project) : ''}
         <div class="project-detail__section">
           <span class="project-detail__section-label">Tech Stack</span>
           <div class="project-detail__section-body">
@@ -576,6 +718,7 @@ window.App = window.App || {};
     const startRect = originImg.getBoundingClientRect();
 
     contentEl.innerHTML = buildDetailMarkup(project);
+    bindSnippetControls(contentEl, project);
     if (App.initMagnetic) App.initMagnetic(contentEl);
     // Gallery images benefit from the fade-in; the hero image itself is
     // fine either way since the FLIP morph timeline below manages its

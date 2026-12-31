@@ -20,6 +20,9 @@
    - `diagram` (optional): architecture layers, top (UI) to bottom (data).
    - `challenge` (optional): { title, problem, solution, code? } for the
      "Key Engineering Challenge" section. `code` is shown as Dart.
+   - `source` + `snippets` (optional): real code excerpts shown in "Code
+     Highlights". `source.ref` pins a commit so the line links stay valid;
+     update `start`/`end`/`code` together if you re-pin to a newer commit.
    - `links.apk` (optional): GitHub release page with the APK.
    - `gallery`: extra screens; the section is hidden while empty.
    ========================================================================== */
@@ -66,6 +69,26 @@ App.projectsData = [
   image: 'assets/images/1.png',
 ),`,
     },
+    // Real excerpts, pinned to a commit so the GitHub line links stay valid.
+    source: { repo: 'https://github.com/HammasT1/Ben10_watch_flutter', ref: '564da1b247251b4ec07f8f7dc61395aa93921ea9' },
+    snippets: [
+      {
+        "title": "Flick physics",
+        "file": "lib/screens/omnitrix_screen.dart",
+        "start": 299,
+        "end": 344,
+        "caption": "Turns the finger's release velocity into angular velocity, projects where a flick would coast with a FrictionSimulation, then springs onto the nearest alien slot.",
+        "code": "void _onPanEnd(DragEndDetails details, Size size) {\n  if (_phase != WatchPhase.idle) return;\n\n  // Angular velocity = (r x v) / |r|^2, using the last pointer position\n  // relative to the dial centre. Same sign convention as atan2 above.\n  final r = _lastDragPosition - size.center(Offset.zero);\n  final v = details.velocity.pixelsPerSecond;\n  final r2 = r.distanceSquared;\n  var omega = r2 < 1 ? 0.0 : ((r.dx * v.dy) - (r.dy * v.dx)) / r2;\n  if (omega.abs() < _minFlingVelocity) omega = 0;\n  omega = omega.clamp(-_maxFlingVelocity, _maxFlingVelocity);\n\n  _settleDial(velocity: omega);\n}\n\n/// A touch that never became a drag (a tap). Flutter reports this before\n/// the tap itself, so this is where we learn the dial was still moving.\nvoid _onPanCancel() {\n  if (_phase != WatchPhase.idle) return;\n  _touchCaughtSpin = _dialController.isAnimating;\n  _settleDial();\n}\n\n/// Springs the dial from its current angle to a slot, carrying [velocity].\nvoid _settleDial({double velocity = 0}) {\n  final coastTo = velocity == 0\n      ? _dialAngle\n      : FrictionSimulation(_dialDrag, _dialAngle, velocity).finalX;\n  final target = _nearestSlotAngle(coastTo);\n\n  // Already resting on a slot (e.g. a plain tap reports as a cancelled\n  // pan): don't start a zero-length spring that would block the core tap.\n  if (velocity == 0 && (target - _dialAngle).abs() < 1e-3) {\n    _dialController.stop();\n    return;\n  }\n\n  _springDialTo(target, velocity: velocity);\n}\n\nvoid _springDialTo(double target, {double velocity = 0}) {\n  _dialController.value = _dialAngle;\n  _dialController.animateWith(\n    SpringSimulation(_dialSpring, _dialAngle, target, velocity),\n  );\n}"
+      },
+      {
+        "title": "Shockwave painter",
+        "file": "lib/painters/shockwave_painter.dart",
+        "start": 11,
+        "end": 30,
+        "caption": "One of the four hand-written transform effects: an eased, fading ring drawn twice, a blurred glow plus a sharp white core.",
+        "code": "@override\nvoid paint(Canvas canvas, Size size) {\n  final center = size.center(Offset.zero);\n  final eased = Curves.easeOutCubic.transform(progress);\n  final radius = size.longestSide * 0.95 * eased;\n  final fade = (1 - progress).clamp(0.0, 1.0);\n\n  final glow = Paint()\n    ..style = PaintingStyle.stroke\n    ..strokeWidth = 34 * fade + 6\n    ..color = color.withValues(alpha: 0.35 * fade)\n    ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 18);\n  canvas.drawCircle(center, radius, glow);\n\n  final core = Paint()\n    ..style = PaintingStyle.stroke\n    ..strokeWidth = 8 * fade + 1.5\n    ..color = Colors.white.withValues(alpha: 0.85 * fade);\n  canvas.drawCircle(center, radius, core);\n}"
+      }
+    ],
     metrics: [
       { label: 'Automated tests', value: '18' },
       { label: 'Dart files', value: '15' },
@@ -115,11 +138,27 @@ App.projectsData = [
         'The card screen runs seven animations at once: cup sway, vertical bob, pulsing glow, drifting particles, background color morph, a springy pop-in and a shimmer sweep. Rebuilding the tree separately for each would waste frames.',
       solution:
         'All seven AnimationControllers are merged into a single AnimatedBuilder, so each frame rebuilds once. The 3D tilt is not another controller at all: it is computed every frame from the PageController offset, so it tracks the finger exactly.',
-      code: `final delta = idx - _pageOffset;
-final matrix = Matrix4.identity()
-  ..setEntry(3, 2, 0.001)   // perspective
-  ..rotateY(delta * 0.07);  // tilt away from the centre card`,
     },
+    // Real excerpts, pinned to a commit so the GitHub line links stay valid.
+    source: { repo: 'https://github.com/HammasT1/starbucks_card_animation', ref: '94dfe3474d30ad193a8ec0e298d114b870bf1968' },
+    snippets: [
+      {
+        "title": "One rebuild per frame",
+        "file": "lib/src/screens/cards_screen.dart",
+        "start": 153,
+        "end": 167,
+        "caption": "Every animation controller and state notifier the card screen depends on is merged into a single Listenable, so all the simultaneous animations cost one rebuild per frame.",
+        "code": "body: AnimatedBuilder(\n  animation: Listenable.merge([\n    _bgCtrl,\n    _logoCtrl,\n    _bobCtrl,\n    _glowCtrl,\n    _particleCtrl,\n    _entryCtrl,\n    _shimmerCtrl,\n    _isDark,\n    _balances,\n    _stars,\n    _transactions,\n    _flipCtrl,\n  ]),"
+      },
+      {
+        "title": "3D tilt + flip",
+        "file": "lib/src/screens/cards_screen.dart",
+        "start": 420,
+        "end": 434,
+        "caption": "Tilt and depth scale come from the live PageController offset, and the tap-to-flip angle is added on top of the same perspective matrix.",
+        "code": "Widget _buildCard(int idx) {\n  final card = _cards[idx];\n  final delta = idx - _pageOffset;\n  final tilt = delta * 0.07;\n  final scale = (1.0 - delta.abs() * 0.07).clamp(0.84, 1.0);\n  final cupTilt = sin(_logoAngle.value + idx * 0.7) * 0.08;\n  final cupScale = 0.96 + _glowAlpha.value * 0.08;\n  final flipAngle = idx == _current\n      ? Curves.easeInOutCubic.transform(_flipCtrl.value) * pi\n      : 0.0;\n  final showBack = flipAngle > pi / 2;\n  final matrix = Matrix4.identity()\n    ..setEntry(3, 2, 0.001)\n    ..rotateY(tilt + flipAngle);\n  matrix.multiply(Matrix4.diagonal3Values(scale, scale, 1.0));"
+      }
+    ],
     metrics: [
       { label: 'Automated tests', value: '23' },
       { label: 'Dart files', value: '45' },
@@ -255,6 +294,26 @@ final matrix = Matrix4.identity()
       solution:
         'Each provider validates what it loads: corrupt or outdated saved data is ignored instead of throwing, and saved items that reference a removed shoe id are dropped. Unit tests cover the cart, wishlist, orders and filtering, and widget tests cover search, add to cart and the checkout flow.',
     },
+    // Real excerpts, pinned to a commit so the GitHub line links stay valid.
+    source: { repo: 'https://github.com/HammasT1/Nike_app_Flutter', ref: '65ce7e451036a2db0effc6313d0cb521fb15f900' },
+    snippets: [
+      {
+        "title": "Crash-proof cart loading",
+        "file": "lib/features/shop/application/cart_provider.dart",
+        "start": 12,
+        "end": 49,
+        "caption": "Saved carts are validated item by item on load: unknown shoes, removed sizes, bad quantities and corrupt JSON are dropped instead of crashing the app.",
+        "code": "/// Decodes a stored cart, silently dropping anything that is no longer valid\n/// (unknown shoe, size that no longer exists, bad quantity, corrupt JSON).\nList<CartItem> decodeCartItems(Object? raw) {\n  if (raw is! List) return const [];\n  final items = <CartItem>[];\n  for (final entry in raw) {\n    if (entry is! Map) continue;\n    final shoe = shoeById('${entry['shoeId']}');\n    final size = entry['size'];\n    final colorway = entry['colorway'];\n    final quantity = entry['quantity'];\n    if (shoe == null ||\n        size is! int ||\n        colorway is! String ||\n        quantity is! int ||\n        quantity < 1 ||\n        !shoe.sizes.contains(size) ||\n        !shoe.colorways.any((c) => c.name == colorway)) {\n      continue;\n    }\n    items.add(\n      CartItem(shoe: shoe, size: size, colorway: colorway, quantity: quantity),\n    );\n  }\n  return items;\n}\n\nclass CartNotifier extends Notifier<List<CartItem>> {\n  @override\n  List<CartItem> build() {\n    final stored = ref.read(sharedPreferencesProvider).getString(_cartKey);\n    if (stored == null) return const [];\n    try {\n      return decodeCartItems(jsonDecode(stored));\n    } on FormatException {\n      return const [];\n    }\n  }"
+      },
+      {
+        "title": "Simulated order status",
+        "file": "lib/features/shop/domain/models/order.dart",
+        "start": 29,
+        "end": 38,
+        "caption": "With no backend, order status is derived from the order's age, which keeps the tracker deterministic and easy to test.",
+        "code": "/// There is no backend, so the status is simulated from the order's age.\nOrderStatus statusAt(DateTime now) {\n  final age = now.difference(placedAt);\n  if (age < kShippedAfter) return OrderStatus.placed;\n  if (age < kDeliveredAfter) return OrderStatus.shipped;\n  return OrderStatus.delivered;\n}\n\nstatic const kShippedAfter = Duration(minutes: 1);\nstatic const kDeliveredAfter = Duration(minutes: 3);"
+      }
+    ],
     metrics: [
       { label: 'Automated tests', value: '27' },
       { label: 'Dart files', value: '28' },
@@ -308,6 +367,26 @@ final matrix = Matrix4.identity()
       code: `delta = kPourVolumeUnits / capacityUnits(selectedCupSize)
 fillLevel = clamp(fillLevel + delta, 0.0, 1.0)`,
     },
+    // Real excerpts, pinned to a commit so the GitHub line links stay valid.
+    source: { repo: 'https://github.com/HammasT1/pour_flutter', ref: '0081333ada2f364c515873af4b7198fa27170985' },
+    snippets: [
+      {
+        "title": "Sine-wave liquid",
+        "file": "lib/animations/liquid_surface_painter.dart",
+        "start": 34,
+        "end": 59,
+        "caption": "The liquid's surface is a sine wave whose amplitude grows with the fill level, closed into a path and shaded with a vertical gradient.",
+        "code": "@override\nvoid paint(Canvas canvas, Size size) {\n  final fraction = fillFraction.clamp(0.0, 1.0);\n  if (fraction <= 0.001) return;\n\n  final waveAmplitude = 2.5 + 2.5 * fraction;\n  final baseY = size.height * (1 - fraction);\n\n  double waveAt(double x) =>\n      baseY + math.sin((x / _waveLength) + wavePhase) * waveAmplitude;\n\n  final body = Path()..moveTo(0, size.height + 4);\n  body.lineTo(0, waveAt(0));\n  for (double x = 0; x <= size.width; x += _step) {\n    body.lineTo(x, waveAt(x));\n  }\n  body.lineTo(size.width, size.height + 4);\n  body.close();\n\n  final bodyPaint = Paint()\n    ..shader = LinearGradient(\n      begin: Alignment.topCenter,\n      end: Alignment.bottomCenter,\n      colors: [liquidColor.withValues(alpha: 0.9), liquidColor],\n    ).createShader(Rect.fromLTWH(0, baseY, size.width, size.height - baseY + 4));\n  canvas.drawPath(body, bodyPaint);"
+      },
+      {
+        "title": "Fill math & ice displacement",
+        "file": "lib/providers/pour_state_provider.dart",
+        "start": 99,
+        "end": 130,
+        "caption": "Each pour adds a fixed volume relative to the current cup's capacity, and every ice cube lowers the maximum fill, so a cube dropped into a full cup reports a spill.",
+        "code": "/// Adds a fixed pour volume, expressed as a fraction of the *current*\n/// cup size's capacity - so the same tap fills a bigger cup by a\n/// proportionally smaller amount.\nvoid applyPourFill() {\n  final capacity = kCupSizes[state.selectedCupSize]!.capacityUnits;\n  final delta = kPourVolumeUnits / capacity;\n  final next = (state.fillLevel + delta).clamp(0.0, PourState.maxFillFor(state.iceCubes));\n  state = state.copyWith(fillLevel: next);\n}\n\n/// Continuous hold-to-pour: adds [fraction] of the current cup's\n/// capacity (already scaled by frame time by the caller) and returns\n/// the new fill level.\ndouble addFillFraction(double fraction) {\n  if (fraction <= 0) return state.fillLevel;\n  final next = (state.fillLevel + fraction).clamp(0.0, PourState.maxFillFor(state.iceCubes));\n  state = state.copyWith(fillLevel: next);\n  return next;\n}\n\n/// Drops one cube in (up to the size's max). Returns true if the cube\n/// pushed liquid over the rim - the excess is lost, so the caller can\n/// play the spill.\nbool addIce() {\n  final max = kCupSizes[state.selectedCupSize]!.maxIceCubes;\n  if (state.isPouring || state.iceCubes >= max) return false;\n  final cubes = state.iceCubes + 1;\n  final maxFill = PourState.maxFillFor(cubes);\n  final spilled = state.fillLevel > maxFill + 1e-9;\n  state = state.copyWith(iceCubes: cubes, fillLevel: spilled ? maxFill : state.fillLevel);\n  return spilled;\n}"
+      }
+    ],
     metrics: [
       { label: 'Automated tests', value: '31' },
       { label: 'Dart files', value: '28' },
@@ -398,6 +477,26 @@ fillLevel = clamp(fillLevel + delta, 0.0, 1.0)`,
 final frontMatrix = baseMatrix.clone()..rotateY(flipValue);
 final backMatrix  = baseMatrix.clone()..rotateY(flipValue + math.pi);`,
     },
+    // Real excerpts, pinned to a commit so the GitHub line links stay valid.
+    source: { repo: 'https://github.com/HammasT1/WalletFX', ref: '6749793f4bd6332dec96464162459b73b13dea80' },
+    snippets: [
+      {
+        "title": "Spring-settled wallet",
+        "file": "lib/widgets/wallet_card_stack.dart",
+        "start": 83,
+        "end": 110,
+        "caption": "On release, a fast fling decides the direction, otherwise the nearer state wins, and a SpringSimulation carries the finger's velocity into the settle.",
+        "code": "void _onDragEnd(DragEndDetails details) {\n  if (_dragRange <= 0) {\n    return;\n  }\n  final velocity = details.primaryVelocity ?? 0;\n  final bool fanOut;\n  if (velocity.abs() > 400) {\n    fanOut = velocity > 0;\n  } else {\n    fanOut = _fan.value > 0.5;\n  }\n  _settle(fanOut, velocity / _dragRange);\n}\n\nvoid _settle(bool fanOut, [double velocity = 0]) {\n  if (fanOut != _isFanned) {\n    _isFanned = fanOut;\n    HapticFeedback.selectionClick();\n  }\n  _fan.animateWith(\n    SpringSimulation(\n      const SpringDescription(mass: 1, stiffness: 240, damping: 21),\n      _fan.value,\n      fanOut ? 1 : 0,\n      velocity,\n    ),\n  );\n}"
+      },
+      {
+        "title": "Touch tilt",
+        "file": "lib/widgets/credit_card_widget.dart",
+        "start": 114,
+        "end": 124,
+        "caption": "The touch point relative to the card's centre maps to small, clamped X/Y rotations that feed the card's perspective matrix.",
+        "code": "void _onPanUpdate(Offset localPosition, Size size) {\n  setState(() {\n    final x = (localPosition.dx - size.width / 2) / size.width;\n    final y = (localPosition.dy - size.height / 2) / size.height;\n    _tiltOffset = Offset(\n      x.clamp(-0.5, 0.5) * 0.22,\n      y.clamp(-0.5, 0.5) * 0.28,\n    );\n  });\n  _updateFoil();\n}"
+      }
+    ],
     metrics: [
       { label: 'Automated tests', value: '9' },
       { label: 'Dart files', value: '17' },
