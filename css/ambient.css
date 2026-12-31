@@ -60,6 +60,11 @@
   right: -12%;
 }
 
+.ambient-blob--github {
+  top: 10%;
+  left: -14%;
+}
+
 .ambient-blob--education {
   bottom: -10%;
   left: 6%;
@@ -69,6 +74,7 @@
    z-index: 0) — same pattern already used by .contact__grid. */
 .about .container,
 .skills .container,
+.github .container,
 .timeline .container,
 .education .container {
   position: relative;

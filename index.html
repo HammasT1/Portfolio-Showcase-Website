@@ -40,6 +40,7 @@
   <link rel="stylesheet" href="css/about.css" />
   <link rel="stylesheet" href="css/skills.css" />
   <link rel="stylesheet" href="css/projects.css" />
+  <link rel="stylesheet" href="css/github.css" />
   <link rel="stylesheet" href="css/project-detail.css" />
   <link rel="stylesheet" href="css/timeline.css" />
   <link rel="stylesheet" href="css/education.css" />
@@ -287,6 +288,51 @@
 
     <!-- ============ EXPERIENCE / TIMELINE ============ -->
     <!-- PLACEHOLDER: timeline entries are illustrative — replace with real history -->
+    <!-- ============ GITHUB ACTIVITY (live data via js/github.js) ============ -->
+    <section class="section github" id="github">
+      <div class="ambient-blob ambient-blob--lavender ambient-blob--github" aria-hidden="true"></div>
+      <div class="container">
+        <div class="github__header">
+          <div>
+            <p class="eyebrow">Open Source</p>
+            <h2 class="section-heading" data-split="words">Building in public, almost every day.</h2>
+          </div>
+          <a href="https://github.com/HammasT1" class="btn btn-ghost github__profile-link" target="_blank" rel="noopener" data-magnetic>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.1.79-.25.79-.56v-2c-3.2.7-3.87-1.37-3.87-1.37-.52-1.33-1.28-1.68-1.28-1.68-1.04-.71.08-.7.08-.7 1.15.08 1.76 1.18 1.76 1.18 1.03 1.76 2.69 1.25 3.35.96.1-.74.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.68 0-1.25.45-2.28 1.18-3.08-.12-.29-.51-1.46.11-3.04 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.62 1.58.23 2.75.11 3.04.74.8 1.18 1.83 1.18 3.08 0 4.41-2.69 5.38-5.25 5.67.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5Z"/></svg>
+            <span>@HammasT1</span>
+          </a>
+        </div>
+
+        <div class="github__stats" id="github-stats" aria-live="polite">
+          <div class="github-stat"><span class="github-stat__value" data-gh-stat="contributions">—</span><span class="github-stat__label">Contributions this year</span></div>
+          <div class="github-stat"><span class="github-stat__value" data-gh-stat="repos">—</span><span class="github-stat__label">Public repositories</span></div>
+          <div class="github-stat"><span class="github-stat__value" data-gh-stat="streak">—</span><span class="github-stat__label">Longest streak (days)</span></div>
+          <div class="github-stat"><span class="github-stat__value" data-gh-stat="active">—</span><span class="github-stat__label">Active days</span></div>
+        </div>
+
+        <div class="github__calendar-card">
+          <div class="github__calendar-scroll" id="github-calendar-scroll">
+            <div class="github__calendar is-loading" id="github-calendar" role="img" aria-label="GitHub contribution calendar for the last year"></div>
+          </div>
+          <div class="github__calendar-footer">
+            <span class="github__calendar-note" id="github-calendar-note">Loading activity from GitHub…</span>
+            <span class="github__legend" aria-hidden="true">Less <i data-level="0"></i><i data-level="1"></i><i data-level="2"></i><i data-level="3"></i><i data-level="4"></i> More</span>
+          </div>
+        </div>
+
+        <div class="github__grid">
+          <div>
+            <h3 class="github__subheading">Featured repositories</h3>
+            <div class="github__repos" id="github-repos"></div>
+          </div>
+          <aside>
+            <h3 class="github__subheading">Recently active</h3>
+            <ol class="github__recent" id="github-recent"></ol>
+          </aside>
+        </div>
+      </div>
+    </section>
+
     <section class="section timeline" id="experience">
       <div class="ambient-blob ambient-blob--violet ambient-blob--timeline" aria-hidden="true"></div>
       <div class="container">
@@ -563,6 +609,7 @@
   <script src="js/scroll-animations.js"></script>
   <script src="js/skills.js"></script>
   <script src="js/projects.js"></script>
+  <script src="js/github.js"></script>
   <script src="js/section-blobs.js"></script>
   <script src="js/timeline.js"></script>
   <script src="js/contact-form.js"></script>

@@ -52,6 +52,7 @@ window.App = window.App || {};
     App.initHeroCanvas();
     App.initSkills();
     App.initProjects();
+    if (App.initGitHub) App.initGitHub();
     App.initImageFade();
 
     // Scroll stays locked until the preloader hands off, whether that

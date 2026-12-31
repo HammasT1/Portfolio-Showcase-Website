@@ -1,0 +1,420 @@
+/* ==========================================================================
+   GitHub activity section (js/github.js): live stats, a contribution
+   calendar drawn in the site's purple palette, featured repos and a
+   "recently active" feed.
+   ========================================================================== */
+
+.github {
+  position: relative;
+  overflow: hidden;
+}
+
+.github__header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  flex-wrap: wrap;
+  gap: var(--space-md);
+  margin-bottom: var(--space-xl);
+}
+
+.github__profile-link {
+  flex-shrink: 0;
+}
+
+/* ---- Stats ---- */
+.github__stats {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: var(--space-sm);
+  margin-bottom: var(--space-md);
+}
+
+@media (min-width: 860px) {
+  .github__stats {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}
+
+.github-stat {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: var(--space-md);
+  border-radius: var(--radius-md);
+  background: linear-gradient(160deg, rgba(179, 136, 255, 0.1), rgba(123, 63, 228, 0.03));
+  border: 1px solid rgba(179, 136, 255, 0.2);
+}
+
+.github-stat__value {
+  font-family: var(--font-display);
+  font-size: clamp(1.8rem, 3vw, 2.6rem);
+  font-weight: 600;
+  line-height: 1.1;
+  background: var(--gradient-accent);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  opacity: 0.35;
+  transition: opacity var(--dur-base) var(--ease-out-quart);
+}
+
+.github-stat__value.is-loaded {
+  opacity: 1;
+}
+
+.github-stat__label {
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  color: var(--color-text-dim);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+/* ---- Contribution calendar ---- */
+.github__calendar-card {
+  padding: var(--space-md);
+  border-radius: var(--radius-lg);
+  background: var(--color-bg-elevated);
+  border: 1px solid var(--color-border);
+  margin-bottom: var(--space-xl);
+}
+
+.github__calendar-scroll {
+  container-type: inline-size;
+  overflow-x: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-border-strong) transparent;
+  padding-bottom: 4px;
+}
+
+.github__calendar {
+  --cell: 12px;
+  --gap: 3px;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  grid-template-rows: auto auto;
+  column-gap: 8px;
+  row-gap: 6px;
+  width: max-content;
+  min-width: 100%;
+  min-height: calc(7 * var(--cell) + 6 * var(--gap) + 20px);
+}
+
+/* From tablet width up, size cells so the year exactly fills the card
+   (36px leaves room for the Mon/Wed/Fri labels). Phones keep fixed 12px
+   cells and scroll sideways instead. */
+@media (min-width: 720px) {
+  .github__calendar {
+    --gap: 4px;
+    --cell: max(10px, calc((100cqw - 36px) / var(--weeks, 53) - var(--gap)));
+  }
+}
+
+.github__calendar.is-loading {
+  border-radius: var(--radius-md);
+  background: linear-gradient(90deg, rgba(179, 136, 255, 0.04) 0%, rgba(179, 136, 255, 0.1) 50%, rgba(179, 136, 255, 0.04) 100%);
+  background-size: 200% 100%;
+  animation: gh-shimmer 1.4s linear infinite;
+}
+
+.github__calendar.is-error {
+  min-height: 0;
+}
+
+@keyframes gh-shimmer {
+  to {
+    background-position: -200% 0;
+  }
+}
+
+.gh-months {
+  grid-column: 2;
+  display: grid;
+  grid-template-columns: repeat(var(--weeks), var(--cell));
+  column-gap: var(--gap);
+  font-family: var(--font-mono);
+  font-size: 0.65rem;
+  color: var(--color-text-dimmer);
+  white-space: nowrap;
+}
+
+.gh-days {
+  grid-column: 1;
+  grid-row: 2;
+  display: grid;
+  grid-template-rows: repeat(7, var(--cell));
+  row-gap: var(--gap);
+  font-family: var(--font-mono);
+  font-size: 0.6rem;
+  line-height: var(--cell);
+  color: var(--color-text-dimmer);
+}
+
+.gh-weeks {
+  grid-column: 2;
+  grid-row: 2;
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: var(--cell);
+  column-gap: var(--gap);
+}
+
+.gh-week {
+  display: grid;
+  grid-template-rows: repeat(7, var(--cell));
+  row-gap: var(--gap);
+}
+
+/* Contribution levels in the brand purples (shared with the legend). */
+.github__calendar i,
+.github__legend i {
+  display: block;
+  width: var(--cell, 11px);
+  height: var(--cell, 11px);
+  border-radius: 3px;
+  background: rgba(196, 170, 255, 0.07);
+}
+
+.github__calendar i.is-empty {
+  background: transparent;
+}
+
+.github [data-level='1'] { background: #3b1f78 !important; }
+.github [data-level='2'] { background: #5b2fc0 !important; }
+.github [data-level='3'] { background: #8b5cf6 !important; }
+.github [data-level='4'] {
+  background: #c4a1ff !important;
+  box-shadow: 0 0 8px rgba(179, 136, 255, 0.55);
+}
+
+.github__calendar i[title] {
+  transition: transform 0.15s var(--ease-out-quart);
+}
+
+.github__calendar i[title]:hover {
+  transform: scale(1.35);
+  outline: 1px solid rgba(245, 240, 255, 0.6);
+}
+
+/* One-time left-to-right fill-in when the calendar first renders. */
+.github__calendar.is-animating .gh-week {
+  animation: gh-week-in 0.5s var(--ease-out-quart) both;
+}
+
+.github__calendar.is-animating .gh-week {
+  animation-delay: calc(var(--w, 0) * 1ms);
+}
+
+@keyframes gh-week-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+
+.github__calendar-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-sm);
+  margin-top: var(--space-sm);
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  color: var(--color-text-dim);
+}
+
+.github__calendar-note a,
+.github__fallback a {
+  color: var(--color-accent);
+}
+
+.github__legend {
+  --cell: 11px;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+/* ---- Featured repos + recent feed ---- */
+.github__grid {
+  display: grid;
+  gap: var(--space-xl);
+}
+
+@media (min-width: 1000px) {
+  .github__grid {
+    grid-template-columns: 1fr 300px;
+  }
+}
+
+.github__subheading {
+  font-family: var(--font-mono);
+  font-size: var(--fs-sm);
+  font-weight: 400;
+  color: var(--color-accent);
+  margin-bottom: var(--space-md);
+}
+
+.github__repos {
+  display: grid;
+  gap: var(--space-sm);
+  min-height: 200px;
+}
+
+@media (min-width: 640px) {
+  .github__repos {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+.gh-repo {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2xs);
+  padding: var(--space-md);
+  border-radius: var(--radius-md);
+  background: var(--color-bg-elevated);
+  border: 1px solid var(--color-border);
+  transition: border-color var(--dur-fast) var(--ease-out-quart),
+              transform var(--dur-fast) var(--ease-out-quart),
+              box-shadow var(--dur-fast) var(--ease-out-quart);
+}
+
+.gh-repo:hover {
+  border-color: rgba(179, 136, 255, 0.45);
+  transform: translateY(-3px);
+  box-shadow: 0 14px 34px rgba(123, 63, 228, 0.22);
+}
+
+.gh-repo__top {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2xs);
+  color: var(--color-accent);
+}
+
+.gh-repo__name {
+  font-family: var(--font-display);
+  font-size: 1.05rem;
+  font-weight: 600;
+  color: var(--color-text);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.gh-repo__arrow {
+  margin-left: auto;
+  flex-shrink: 0;
+  opacity: 0;
+  transform: translate(-4px, 4px);
+  transition: opacity var(--dur-fast) var(--ease-out-quart), transform var(--dur-fast) var(--ease-out-quart);
+}
+
+.gh-repo:hover .gh-repo__arrow {
+  opacity: 1;
+  transform: none;
+}
+
+.gh-repo__desc {
+  font-size: var(--fs-sm);
+  color: var(--color-text-dim);
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.gh-repo__topics {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.gh-repo__topic {
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  padding: 2px 8px;
+  border-radius: var(--radius-full);
+  color: var(--color-accent);
+  background: rgba(179, 136, 255, 0.1);
+}
+
+.gh-repo__meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-sm);
+  margin-top: auto;
+  padding-top: var(--space-2xs);
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  color: var(--color-text-dimmer);
+}
+
+.gh-repo__lang {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--color-text-dim);
+}
+
+.gh-repo__lang i {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+}
+
+.github__recent {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  border-left: 1px solid var(--color-border-strong);
+}
+
+.github__recent a {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: var(--space-xs) 0 var(--space-xs) var(--space-md);
+  transition: transform var(--dur-fast) var(--ease-out-quart);
+}
+
+.github__recent a:hover {
+  transform: translateX(4px);
+}
+
+.gh-recent__dot {
+  position: absolute;
+  left: -5px;
+  top: calc(var(--space-xs) + 6px);
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--color-accent);
+  box-shadow: 0 0 10px rgba(179, 136, 255, 0.7);
+}
+
+.gh-recent__name {
+  font-family: var(--font-display);
+  color: var(--color-text);
+}
+
+.gh-recent__time {
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  color: var(--color-text-dimmer);
+}
+
+.github__fallback {
+  color: var(--color-text-dim);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .github__calendar.is-loading {
+    animation: none;
+  }
+}
