@@ -27,10 +27,10 @@ window.App = window.App || {};
     let ringY = mouseY;
     let glowX = mouseX;
     let glowY = mouseY;
-    // Snappier follow than before (0.16 / 0.07), tuned per 60Hz frame and
+    // Very snappy follow (originally 0.16 / 0.07), tuned per 60Hz frame and
     // scaled by real frame time below so high-refresh screens feel the same.
-    const ringEase = 0.32;
-    const glowEase = 0.14;
+    const ringEase = 0.55;
+    const glowEase = 0.28;
     let last = performance.now();
     let running = false;
     let dotDirty = true;

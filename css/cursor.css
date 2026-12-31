@@ -43,11 +43,11 @@
   width: 40px;
   height: 40px;
   border: 1.5px solid rgba(245, 240, 255, 0.5);
-  transition: width var(--dur-fast) var(--ease-out-quart),
-              height var(--dur-fast) var(--ease-out-quart),
-              border-color var(--dur-fast) var(--ease-out-quart),
-              background-color var(--dur-fast) var(--ease-out-quart),
-              opacity var(--dur-fast) var(--ease-out-quart);
+  transition: width 0.18s var(--ease-out-quart),
+              height 0.18s var(--ease-out-quart),
+              border-color 0.18s var(--ease-out-quart),
+              background-color 0.18s var(--ease-out-quart),
+              opacity 0.18s var(--ease-out-quart);
   display: none;
 }
 
