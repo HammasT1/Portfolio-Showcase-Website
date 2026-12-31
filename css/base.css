@@ -14,8 +14,8 @@ body {
   background-color: var(--color-bg);
   background-image: radial-gradient(
     700px circle at var(--mx, 50%) var(--my, 35%),
-    rgba(212, 255, 63, 0.1),
-    rgba(124, 92, 255, 0.07) 42%,
+    rgba(179, 136, 255, 0.1),
+    rgba(123, 63, 228, 0.07) 42%,
     transparent 70%
   );
   background-attachment: fixed;

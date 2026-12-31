@@ -1,29 +1,30 @@
 /* ==========================================================================
    Design Tokens
-   Dark-first palette: near-black base, warm off-white text, electric-lime
-   primary accent with a violet secondary accent for gradient/glow work.
+   Dark-first palette inspired by personal LinkedIn branding: deep
+   midnight-purple base, lavender-white text, glowing lavender primary
+   accent with a deep-violet secondary accent for gradient/glow work.
    ========================================================================== */
 
 :root {
   /* Colors */
-  --color-bg: #0b0b0e;
-  --color-bg-elevated: #131316;
-  --color-bg-elevated-2: #1a1a1f;
-  --color-text: #f4f2ec;
-  --color-text-dim: #9a9893;
-  --color-text-dimmer: #605f5c;
-  --color-accent: #d4ff3f;
-  --color-accent-dim: #a8cc32;
-  --color-accent-2: #7c5cff;
-  --color-accent-2-dim: #5c41c9;
-  --color-border: rgba(244, 242, 236, 0.09);
-  --color-border-strong: rgba(244, 242, 236, 0.18);
+  --color-bg: #0d0620;
+  --color-bg-elevated: #160c30;
+  --color-bg-elevated-2: #20123f;
+  --color-text: #f5f0ff;
+  --color-text-dim: #b4a8d4;
+  --color-text-dimmer: #6f6394;
+  --color-accent: #b388ff;
+  --color-accent-dim: #9466f0;
+  --color-accent-2: #7b3fe4;
+  --color-accent-2-dim: #5b24b8;
+  --color-border: rgba(196, 170, 255, 0.12);
+  --color-border-strong: rgba(196, 170, 255, 0.24);
   --color-success: #4fe3a1;
-  --color-error: #ff5f5f;
+  --color-error: #ff6b8b;
 
   /* Gradients */
-  --gradient-accent: linear-gradient(135deg, var(--color-accent) 0%, var(--color-accent-2) 100%);
-  --gradient-radial-glow: radial-gradient(circle, rgba(212, 255, 63, 0.15) 0%, rgba(124, 92, 255, 0.08) 45%, transparent 70%);
+  --gradient-accent: linear-gradient(135deg, #ede3ff 0%, var(--color-accent) 45%, var(--color-accent-2) 100%);
+  --gradient-radial-glow: radial-gradient(circle, rgba(179, 136, 255, 0.18) 0%, rgba(123, 63, 228, 0.1) 45%, transparent 70%);
 
   /* Typography */
   --font-display: 'Bricolage Grotesque', 'Space Grotesk', system-ui, sans-serif;

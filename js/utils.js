@@ -96,7 +96,7 @@ window.App = window.App || {};
     if (typeof gsap === 'undefined' || utils.prefersReducedMotion() || !originEl) return;
 
     const { count = 26 } = opts;
-    const colors = ['#d4ff3f', '#7c5cff', '#f4f2ec'];
+    const colors = ['#b388ff', '#7b3fe4', '#f5f0ff'];
     const rect = originEl.getBoundingClientRect();
     const originX = rect.left + rect.width / 2;
     const originY = rect.top + rect.height / 2;
@@ -211,18 +211,18 @@ window.App = window.App || {};
   utils.placeholderImage = (w, h, opts = {}) => {
     const { seed = 1, label = '' } = opts;
     const palettes = [
-      ['#7c5cff', '#0b0b0e'],
-      ['#d4ff3f', '#0b0b0e'],
-      ['#ff5f9d', '#0b0b0e'],
-      ['#3fdcff', '#0b0b0e'],
-      ['#ff9a3f', '#0b0b0e'],
+      ['#7b3fe4', '#0d0620'],
+      ['#b388ff', '#0d0620'],
+      ['#c06bff', '#0d0620'],
+      ['#5b6cff', '#0d0620'],
+      ['#9d4edd', '#0d0620'],
     ];
     const [c1, c2] = palettes[seed % palettes.length];
     const gridLines = 6;
     let gridSvg = '';
     for (let i = 1; i < gridLines; i++) {
       const x = (w / gridLines) * i;
-      gridSvg += `<line x1="${x}" y1="0" x2="${x}" y2="${h}" stroke="rgba(244,242,236,0.06)" stroke-width="1"/>`;
+      gridSvg += `<line x1="${x}" y1="0" x2="${x}" y2="${h}" stroke="rgba(245, 240, 255,0.06)" stroke-width="1"/>`;
     }
     const escapedLabel = String(label).replace(/&/g, '&amp;').replace(/</g, '&lt;');
 
@@ -241,9 +241,9 @@ window.App = window.App || {};
         <rect width="${w}" height="${h}" fill="url(#g${seed})"/>
         <rect width="${w}" height="${h}" fill="url(#r${seed})"/>
         ${gridSvg}
-        <circle cx="${w * 0.82}" cy="${h * 0.24}" r="${Math.min(w, h) * 0.16}" fill="none" stroke="rgba(244,242,236,0.18)" stroke-width="1.5"/>
-        <circle cx="${w * 0.14}" cy="${h * 0.82}" r="${Math.min(w, h) * 0.1}" fill="rgba(244,242,236,0.06)"/>
-        <text x="${w * 0.06}" y="${h * 0.92}" font-family="JetBrains Mono, monospace" font-size="${Math.max(12, w * 0.028)}" fill="rgba(244,242,236,0.55)" letter-spacing="1">${escapedLabel}</text>
+        <circle cx="${w * 0.82}" cy="${h * 0.24}" r="${Math.min(w, h) * 0.16}" fill="none" stroke="rgba(245, 240, 255,0.18)" stroke-width="1.5"/>
+        <circle cx="${w * 0.14}" cy="${h * 0.82}" r="${Math.min(w, h) * 0.1}" fill="rgba(245, 240, 255,0.06)"/>
+        <text x="${w * 0.06}" y="${h * 0.92}" font-family="JetBrains Mono, monospace" font-size="${Math.max(12, w * 0.028)}" fill="rgba(245, 240, 255,0.55)" letter-spacing="1">${escapedLabel}</text>
       </svg>`.trim();
 
     return `data:image/svg+xml;utf8,${encodeURIComponent(svg)}`;

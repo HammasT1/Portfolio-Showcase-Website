@@ -215,10 +215,10 @@ Then visit `http://localhost:5500`.
 
 | | Token | Hex | Usage |
 |---|---|---|---|
-| ![#0b0b0e](https://img.shields.io/badge/%230b0b0e-0b0b0e?style=for-the-badge) | `--color-bg` | `#0b0b0e` | Near-black base |
-| ![#f4f2ec](https://img.shields.io/badge/%23f4f2ec-f4f2ec?style=for-the-badge) | `--color-text` | `#f4f2ec` | Warm off-white text |
-| ![#d4ff3f](https://img.shields.io/badge/%23d4ff3f-d4ff3f?style=for-the-badge) | `--color-accent` | `#d4ff3f` | Electric-lime accent, glow |
-| ![#7c5cff](https://img.shields.io/badge/%237c5cff-7c5cff?style=for-the-badge) | `--color-accent-2` | `#7c5cff` | Violet secondary, gradients |
+| ![#0d0620](https://img.shields.io/badge/%230d0620-0d0620?style=for-the-badge) | `--color-bg` | `#0d0620` | Deep midnight-purple base |
+| ![#f5f0ff](https://img.shields.io/badge/%23f5f0ff-f5f0ff?style=for-the-badge) | `--color-text` | `#f5f0ff` | Soft lavender-white text |
+| ![#b388ff](https://img.shields.io/badge/%23b388ff-b388ff?style=for-the-badge) | `--color-accent` | `#b388ff` | Lavender accent, glow |
+| ![#7b3fe4](https://img.shields.io/badge/%237b3fe4-7b3fe4?style=for-the-badge) | `--color-accent-2` | `#7b3fe4` | Deep-violet secondary, gradients |
 
 **Type** — Bricolage Grotesque for headings, Inter for body copy, JetBrains Mono for labels/tags/eyebrows.
 

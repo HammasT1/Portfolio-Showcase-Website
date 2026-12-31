@@ -29,7 +29,7 @@
 .cursor-glow {
   width: 220px;
   height: 220px;
-  background: radial-gradient(circle, rgba(212, 255, 63, 0.16) 0%, rgba(124, 92, 255, 0.08) 45%, transparent 72%);
+  background: radial-gradient(circle, rgba(179, 136, 255, 0.16) 0%, rgba(123, 63, 228, 0.08) 45%, transparent 72%);
   filter: blur(6px);
   display: none;
   opacity: 0.55;
@@ -43,7 +43,7 @@
 .cursor-ring {
   width: 40px;
   height: 40px;
-  border: 1.5px solid rgba(244, 242, 236, 0.5);
+  border: 1.5px solid rgba(245, 240, 255, 0.5);
   transition: width var(--dur-fast) var(--ease-out-quart),
               height var(--dur-fast) var(--ease-out-quart),
               border-color var(--dur-fast) var(--ease-out-quart),
@@ -63,7 +63,7 @@
   width: 64px;
   height: 64px;
   border-color: var(--color-accent);
-  background: rgba(212, 255, 63, 0.08);
+  background: rgba(179, 136, 255, 0.08);
 }
 
 /* State: hovering a project card — ring expands to hint "view" */
@@ -72,7 +72,7 @@
   height: 96px;
   border-color: transparent;
   background: var(--color-accent);
-  mix-blend-mode: difference;
+  box-shadow: 0 0 40px rgba(179, 136, 255, 0.55);
 }
 
 .cursor-ring .cursor-label {

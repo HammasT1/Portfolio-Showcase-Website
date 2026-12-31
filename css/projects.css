@@ -111,7 +111,7 @@
   font-family: var(--font-mono);
   font-size: var(--fs-xs);
   color: var(--color-text);
-  background: rgba(11, 11, 14, 0.65);
+  background: rgba(13, 6, 32, 0.65);
   backdrop-filter: blur(6px);
   padding: 4px 10px;
   border-radius: var(--radius-full);
@@ -135,7 +135,7 @@
   font-family: var(--font-mono);
   font-size: var(--fs-xs);
   color: var(--color-accent);
-  border: 1px solid rgba(212, 255, 63, 0.3);
+  border: 1px solid rgba(179, 136, 255, 0.3);
   padding: 3px 10px;
   border-radius: var(--radius-full);
 }

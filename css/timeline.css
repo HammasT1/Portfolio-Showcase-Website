@@ -59,7 +59,7 @@
 .timeline__item.is-active .timeline__dot {
   border-color: var(--color-accent);
   background: var(--color-accent);
-  box-shadow: 0 0 16px 2px rgba(212, 255, 63, 0.5);
+  box-shadow: 0 0 16px 2px rgba(179, 136, 255, 0.5);
 }
 
 .timeline__period {

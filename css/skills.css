@@ -26,8 +26,8 @@
   border-radius: var(--radius-lg);
   overflow: hidden;
   background:
-    radial-gradient(circle at 20% 20%, rgba(124, 92, 255, 0.08), transparent 40%),
-    radial-gradient(circle at 80% 70%, rgba(212, 255, 63, 0.06), transparent 40%);
+    radial-gradient(circle at 20% 20%, rgba(123, 63, 228, 0.08), transparent 40%),
+    radial-gradient(circle at 80% 70%, rgba(179, 136, 255, 0.06), transparent 40%);
 }
 
 .skills__constellation-grid {
@@ -92,13 +92,13 @@
 
 .skill-node[data-tier="core"] .skill-node__dot {
   border-color: var(--color-accent);
-  box-shadow: 0 0 24px -4px rgba(212, 255, 63, 0.35);
+  box-shadow: 0 0 24px -4px rgba(179, 136, 255, 0.35);
 }
 
 .skill-node:hover .skill-node__dot {
   background: var(--color-accent);
   color: var(--color-bg);
-  box-shadow: 0 0 30px 4px rgba(212, 255, 63, 0.5);
+  box-shadow: 0 0 30px 4px rgba(179, 136, 255, 0.5);
 }
 
 .skill-node__label {

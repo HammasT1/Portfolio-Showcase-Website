@@ -36,7 +36,7 @@ window.App = window.App || {};
       cursorPush: 0.55,
       baseSpeed: 0.18,
       particleSize: [1, 2.4],
-      colors: ['212,255,63', '124,92,255', '244,242,236'],
+      colors: ['179,136,255', '123,63,228', '245,240,255'],
     };
 
     let width = 0;
@@ -117,7 +117,7 @@ window.App = window.App || {};
         const alpha = (1 - t) * 0.5;
         ctx.beginPath();
         ctx.arc(pulse.x, pulse.y, radius, 0, Math.PI * 2);
-        ctx.strokeStyle = `rgba(212, 255, 63, ${alpha})`;
+        ctx.strokeStyle = `rgba(179, 136, 255, ${alpha})`;
         ctx.lineWidth = 1.5;
         ctx.stroke();
       }
@@ -176,7 +176,7 @@ window.App = window.App || {};
             ctx.beginPath();
             ctx.moveTo(a.x, a.y);
             ctx.lineTo(b.x, b.y);
-            ctx.strokeStyle = `rgba(244, 242, 236, ${opacity})`;
+            ctx.strokeStyle = `rgba(245, 240, 255, ${opacity})`;
             ctx.lineWidth = 1;
             ctx.stroke();
           }
@@ -195,7 +195,7 @@ window.App = window.App || {};
             ctx.beginPath();
             ctx.moveTo(mouse.x, mouse.y);
             ctx.lineTo(p.x, p.y);
-            ctx.strokeStyle = `rgba(212, 255, 63, ${opacity})`;
+            ctx.strokeStyle = `rgba(179, 136, 255, ${opacity})`;
             ctx.lineWidth = 1;
             ctx.stroke();
           }
