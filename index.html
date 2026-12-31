@@ -498,6 +498,48 @@
               <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M18.9 1.15h3.68l-8.04 9.19L24 22.85h-7.4l-5.8-7.58-6.63 7.58H.47l8.6-9.83L0 1.15h7.59l5.24 6.93 6.07-6.93Zm-1.29 19.5h2.04L6.48 3.24H4.29L17.61 20.65Z"/></svg>
             </a>
           </div>
+
+          <!-- Availability card (js/availability.js fills in the live times). -->
+          <div class="availability reveal" data-reveal id="availability">
+            <div class="availability__head">
+              <span class="availability__status">
+                <span class="availability__pulse" aria-hidden="true"></span>
+                Available for work
+              </span>
+              <span class="availability__presence" id="availability-presence">Pakistan · UTC+5</span>
+            </div>
+
+            <div class="availability__roles">
+              <span>Remote full-time</span>
+              <span>Freelance / contract</span>
+            </div>
+
+            <dl class="availability__rows">
+              <div>
+                <dt>My local time</dt>
+                <dd><span id="availability-clock">—</span> <small>PKT</small></dd>
+              </div>
+              <div>
+                <dt>Working hours</dt>
+                <dd>12:00–21:00 <small>PKT · flexible for US hours</small></dd>
+              </div>
+              <div class="availability__yours" id="availability-yours" hidden>
+                <dt>In your time zone</dt>
+                <dd><span id="availability-yours-window">—</span> <small id="availability-yours-zone"></small></dd>
+              </div>
+            </dl>
+
+            <ul class="availability__zones" id="availability-zones" aria-label="My working hours in other time zones"></ul>
+            <p class="availability__note"><span aria-hidden="true">*</span> Happy to shift my hours to overlap with US teams.</p>
+
+            <div class="availability__actions">
+              <a href="https://calendly.com/muhammadhammas670/project-meeting" class="btn btn-primary" id="book-call" target="_blank" rel="noopener" data-magnetic>
+                <svg class="btn__icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+                <span>Book a call</span>
+              </a>
+              <a href="mailto:muhammadhammasrasheed@gmail.com" class="btn btn-ghost" data-magnetic>Email me</a>
+            </div>
+          </div>
         </div>
 
         <!-- Submits to Formspree (https://formspree.io/f/xgawbben) — contact-form.js
@@ -577,6 +619,7 @@
           <a href="#work">Work</a>
           <a href="#contact">Contact</a>
           <a href="mailto:muhammadhammasrasheed@gmail.com">Email</a>
+          <a href="https://calendly.com/muhammadhammas670/project-meeting" target="_blank" rel="noopener" data-book-call>Book a call</a>
           <a href="assets/resume/Muhammad_Hammas_Rasheed_Flutter_Developer_CV.pdf" download>Résumé</a>
         </div>
       </div>
@@ -613,6 +656,7 @@
   <script src="js/section-blobs.js"></script>
   <script src="js/timeline.js"></script>
   <script src="js/contact-form.js"></script>
+  <script src="js/availability.js"></script>
   <script src="js/main.js"></script>
 </body>
 </html>
