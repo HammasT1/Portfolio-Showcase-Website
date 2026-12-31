@@ -83,6 +83,9 @@
 @media (min-width: 900px) {
   .hero__photo {
     width: clamp(280px, 56vh, 480px);
+    /* Sit higher, level with the top of the headline, rather than
+       vertically centered against the whole text column. */
+    align-self: flex-start;
   }
 }
 
