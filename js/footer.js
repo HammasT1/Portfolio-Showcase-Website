@@ -1,6 +1,7 @@
 /* ==========================================================================
    Footer — infinite marquee strip (GSAP, seamless loop via a duplicated
-   track translated by -50%) and the scramble-text hover on footer links.
+   track translated by -50%), the scramble-text hover on footer links, and
+   the auto-updating copyright year.
    ========================================================================== */
 
 window.App = window.App || {};
@@ -28,7 +29,15 @@ window.App = window.App || {};
     });
   }
 
+  // Keeps the copyright year current. The HTML holds the year of the last
+  // edit as a no-JS fallback; this replaces it with the visitor's current year.
+  function setYear() {
+    const el = document.getElementById('footer-year');
+    if (el) el.textContent = String(new Date().getFullYear());
+  }
+
   App.initFooter = () => {
+    setYear();
     initMarquee();
     if (App.bindScrambleHover) App.bindScrambleHover('.footer-links a');
   };
