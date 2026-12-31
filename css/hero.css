@@ -86,6 +86,7 @@
     /* Sit higher, level with the top of the headline, rather than
        vertically centered against the whole text column. */
     align-self: flex-start;
+    margin-top: clamp(1.5rem, 5vh, 3rem);
   }
 }
 
