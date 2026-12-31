@@ -202,3 +202,196 @@
   border-radius: 26px;
   background: #000;
 }
+
+/* ---- At a glance: real numbers from the repo ---- */
+.project-detail__metrics {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: var(--space-sm);
+  margin-top: var(--space-lg);
+}
+
+.metric-tile {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: var(--space-sm) var(--space-md);
+  border-radius: var(--radius-md);
+  background: linear-gradient(160deg, rgba(179, 136, 255, 0.1), rgba(123, 63, 228, 0.04));
+  border: 1px solid rgba(179, 136, 255, 0.2);
+}
+
+.metric-tile__value {
+  font-family: var(--font-display);
+  font-size: clamp(1.3rem, 2vw, 1.7rem);
+  font-weight: 600;
+  background: var(--gradient-accent);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.metric-tile__label {
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  color: var(--color-text-dim);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+/* ---- Architecture diagram: stacked layers, UI on top, data at the bottom ---- */
+.arch-diagram {
+  list-style: none;
+  margin: var(--space-md) 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  max-width: 720px;
+}
+
+.arch-diagram__layer {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-2xs);
+  padding: var(--space-sm) var(--space-md);
+  border-radius: var(--radius-md);
+  border: 1px solid var(--color-border-strong);
+  /* Layers get gradually deeper toward the data layer. */
+  background: rgba(123, 63, 228, calc(0.06 + var(--i, 0) * 0.04));
+}
+
+@media (min-width: 640px) {
+  .arch-diagram__layer {
+    grid-template-columns: 170px 1fr;
+    align-items: center;
+  }
+}
+
+.arch-diagram__name {
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  color: var(--color-accent);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.arch-diagram__items {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.arch-diagram__items span {
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  padding: 4px 10px;
+  border-radius: var(--radius-sm);
+  background: rgba(13, 6, 32, 0.6);
+  border: 1px solid var(--color-border);
+  color: var(--color-text);
+}
+
+.arch-diagram__arrow {
+  display: flex;
+  justify-content: center;
+  padding: 4px 0;
+  color: var(--color-accent);
+  opacity: 0.7;
+}
+
+/* ---- Key engineering challenge ---- */
+.challenge__title {
+  font-size: var(--fs-h3);
+  margin-bottom: var(--space-md);
+  max-width: 30ch;
+}
+
+.challenge__grid {
+  display: grid;
+  gap: var(--space-sm);
+}
+
+@media (min-width: 900px) {
+  .challenge__grid {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+.challenge__part {
+  padding: var(--space-md);
+  border-radius: var(--radius-md);
+  background: var(--color-bg-elevated);
+  border: 1px solid var(--color-border);
+}
+
+.challenge__part p {
+  margin-bottom: 0;
+}
+
+.challenge__tag {
+  display: inline-block;
+  margin-bottom: var(--space-2xs);
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.challenge__tag--problem {
+  color: #ff8fab;
+}
+
+.challenge__tag--solution {
+  color: var(--color-success);
+}
+
+/* ---- Code snippet ---- */
+.code-block {
+  margin: var(--space-md) 0 0;
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  border: 1px solid var(--color-border-strong);
+  background: #0a0418;
+  max-width: 760px;
+}
+
+.code-block figcaption {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  padding: 10px var(--space-md);
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  color: var(--color-text-dim);
+  border-bottom: 1px solid var(--color-border);
+  background: rgba(179, 136, 255, 0.05);
+}
+
+.code-block__dots {
+  display: inline-flex;
+  gap: 6px;
+}
+
+.code-block__dots i {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--color-border-strong);
+}
+
+.code-block pre {
+  margin: 0;
+  padding: var(--space-md);
+  overflow-x: auto;
+  font-family: var(--font-mono);
+  font-size: 0.85rem;
+  line-height: 1.7;
+  color: var(--color-text);
+}
+
+.tok-k { color: #c792ea; }
+.tok-s { color: #c3e88d; }
+.tok-n { color: #f78c6c; }
+.tok-t { color: #82aaff; }
+.tok-c { color: #6f6394; font-style: italic; }

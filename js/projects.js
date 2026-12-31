@@ -49,6 +49,43 @@ window.App = window.App || {};
     return `<source src="${base}.webm" type="video/webm" /><source src="${base}.mp4" type="video/mp4" />`;
   }
 
+  function escapeHtml(str) {
+    return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  }
+
+  // Tiny Dart highlighter for the case-study snippets: comments, strings,
+  // numbers, keywords and Capitalized types. Tokens are matched in one
+  // pass so a keyword inside a string or comment is never re-coloured.
+  function highlightDart(code) {
+    const pattern =
+      /(\/\/[^\n]*)|('(?:[^'\\]|\\.)*'|"(?:[^"\\]|\\.)*")|\b(final|const|var|return|if|else|class|static|double|int|bool|true|false|null|new|this)\b|\b(\d+(?:\.\d+)?|0x[0-9A-Fa-f]+)\b|\b([A-Z][A-Za-z0-9_]*)\b/g;
+    let out = '';
+    let last = 0;
+    code.replace(pattern, (match, comment, string, keyword, number, type, offset) => {
+      out += escapeHtml(code.slice(last, offset));
+      const cls = comment ? 'c' : string ? 's' : keyword ? 'k' : number ? 'n' : 't';
+      out += `<span class="tok-${cls}">${escapeHtml(match)}</span>`;
+      last = offset + match.length;
+      return match;
+    });
+    return out + escapeHtml(code.slice(last));
+  }
+
+  function buildDiagramMarkup(diagram) {
+    return `
+      <ol class="arch-diagram" aria-label="Architecture layers, from UI down to data">
+        ${diagram
+          .map(
+            (row, i) => `
+          <li class="arch-diagram__layer" style="--i:${i}">
+            <span class="arch-diagram__name">${row.layer}</span>
+            <div class="arch-diagram__items">${row.items.map((it) => `<span>${it}</span>`).join('')}</div>
+          </li>`
+          )
+          .join('<li class="arch-diagram__arrow" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M6 13l6 6 6-6"/></svg></li>')}
+      </ol>`;
+  }
+
   function buildCardMarkup(project) {
     const hasRealImage = Boolean(project.image);
     const img =
@@ -402,6 +439,13 @@ window.App = window.App || {};
           <div><dt>Year</dt><dd>${project.year}</dd></div>
           <div><dt>Category</dt><dd>Mobile App</dd></div>
         </dl>
+        ${
+          project.metrics
+            ? `<div class="project-detail__metrics" aria-label="At a glance">
+          ${project.metrics.map((m) => `<div class="metric-tile"><span class="metric-tile__value">${m.value}</span><span class="metric-tile__label">${m.label}</span></div>`).join('')}
+        </div>`
+            : ''
+        }
       </div>
 
       <div class="container">
@@ -424,13 +468,44 @@ window.App = window.App || {};
           <div class="project-detail__section-body"><p>${project.problem}</p></div>
         </div>
         <div class="project-detail__section">
-          <span class="project-detail__section-label">Approach</span>
+          <span class="project-detail__section-label">${project.challenge ? 'What I Built' : 'Approach'}</span>
           <div class="project-detail__section-body"><p>${project.approach}</p></div>
         </div>
         <div class="project-detail__section">
           <span class="project-detail__section-label">Architecture</span>
-          <div class="project-detail__section-body"><p>${project.architecture}</p></div>
+          <div class="project-detail__section-body">
+            <p>${project.architecture}</p>
+            ${project.diagram ? buildDiagramMarkup(project.diagram) : ''}
+          </div>
         </div>
+        ${
+          project.challenge
+            ? `<div class="project-detail__section">
+          <span class="project-detail__section-label">Key Engineering Challenge</span>
+          <div class="project-detail__section-body">
+            <h3 class="challenge__title">${project.challenge.title}</h3>
+            <div class="challenge__grid">
+              <div class="challenge__part">
+                <span class="challenge__tag challenge__tag--problem">Problem</span>
+                <p>${project.challenge.problem}</p>
+              </div>
+              <div class="challenge__part">
+                <span class="challenge__tag challenge__tag--solution">Solution</span>
+                <p>${project.challenge.solution}</p>
+              </div>
+            </div>
+            ${
+              project.challenge.code
+                ? `<figure class="code-block">
+              <figcaption><span class="code-block__dots" aria-hidden="true"><i></i><i></i><i></i></span>Dart</figcaption>
+              <pre><code>${highlightDart(project.challenge.code)}</code></pre>
+            </figure>`
+                : ''
+            }
+          </div>
+        </div>`
+            : ''
+        }
         <div class="project-detail__section">
           <span class="project-detail__section-label">Tech Stack</span>
           <div class="project-detail__section-body">
@@ -438,7 +513,7 @@ window.App = window.App || {};
           </div>
         </div>
         <div class="project-detail__section">
-          <span class="project-detail__section-label">Highlights</span>
+          <span class="project-detail__section-label">${project.challenge ? 'Outcomes' : 'Highlights'}</span>
           <div class="project-detail__section-body">
             <div class="project-detail__meta" style="border:none; padding:0; margin:0;">
               ${project.results.map((r) => `<div><dt>${r.label}</dt><dd>${r.value}</dd></div>`).join('')}
@@ -465,12 +540,20 @@ window.App = window.App || {};
               : ''
           }
           ${
+            isRealLink(project.links.apk)
+              ? `<a href="${project.links.apk}" class="btn btn-ghost btn-resume" data-magnetic target="_blank" rel="noopener">
+                   <svg class="btn__icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg>
+                   <span>Download APK</span>
+                 </a>`
+              : ''
+          }
+          ${
             isRealLink(project.links.live)
               ? `<a href="${project.links.live}" class="btn btn-ghost" data-magnetic target="_blank" rel="noopener">Watch Demo</a>`
               : ''
           }
           ${
-            !isRealLink(project.links.code) && !isRealLink(project.links.live)
+            !isRealLink(project.links.code) && !isRealLink(project.links.live) && !isRealLink(project.links.apk)
               ? '<p class="project-detail__link-note">Links coming soon.</p>'
               : ''
           }
