@@ -23,9 +23,11 @@ window.App = window.App || {};
       return;
     }
 
+    // lerp-based smoothing (instead of a fixed 1.1s duration) responds to
+    // every wheel tick immediately and settles naturally, so scrolling feels
+    // fluid rather than floaty or laggy.
     lenis = new Lenis({
-      duration: 1.1,
-      easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+      lerp: 0.1,
       smoothWheel: true,
       wheelMultiplier: 1,
       touchMultiplier: 1.5,
@@ -57,7 +59,11 @@ window.App = window.App || {};
         const targetEl = document.querySelector(targetId);
         if (!targetEl) return;
         e.preventDefault();
-        lenis.scrollTo(targetEl, { offset: -20, duration: 1.4 });
+        lenis.scrollTo(targetEl, {
+          offset: -20,
+          duration: 1.2,
+          easing: (t) => 1 - Math.pow(1 - t, 4),
+        });
       });
     });
 

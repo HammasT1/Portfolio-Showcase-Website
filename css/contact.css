@@ -13,24 +13,23 @@
    Kept behind the grid via z-index + blurred well past legibility range. */
 .contact__blob {
   position: absolute;
-  width: min(46vw, 480px);
-  height: min(46vw, 480px);
+  width: min(70vw, 760px);
+  height: min(70vw, 760px);
   border-radius: 50%;
-  filter: blur(90px);
-  opacity: 0.28;
+  opacity: 0.32;
   pointer-events: none;
   z-index: 0;
   will-change: transform;
 }
 
 .contact__blob--a {
-  background: var(--color-accent-2);
+  background: radial-gradient(circle, var(--color-accent-2) 0%, transparent 65%);
   top: -8%;
   left: -8%;
 }
 
 .contact__blob--b {
-  background: var(--color-accent);
+  background: radial-gradient(circle, var(--color-accent) 0%, transparent 65%);
   bottom: -12%;
   right: -6%;
 }

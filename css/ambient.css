@@ -1,31 +1,48 @@
 /* ==========================================================================
    Sitewide ambient atmosphere — drifting gradient blobs behind the mid-page
    sections (About/Skills/Experience/Education), which otherwise sit on flat
-   black between the Hero and Contact sections' existing atmosphere. The
-   cursor-following background glow itself lives on `body` in base.css (a
-   real background layer, not a DOM element, so it's guaranteed to paint
-   behind all content with no z-index bookkeeping) — this file just holds
-   its JS-driven custom-property defaults' documentation and the blobs.
+   black between the Hero and Contact sections' existing atmosphere, plus
+   the fixed cursor-following .page-glow layer. Everything here moves with
+   transform only, so it stays on the GPU and never repaints the page.
    ========================================================================== */
 
+/* Cursor-following page glow — a fixed layer moved purely with transform
+   (js/ambient-glow.js), so it's composited on the GPU instead of
+   repainting the whole page every frame. Sits centered when JS skips it. */
+.page-glow {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 1400px;
+  height: 1400px;
+  margin: -700px 0 0 -700px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(179, 136, 255, 0.1) 0%, rgba(123, 63, 228, 0.07) 21%, transparent 50%);
+  transform: translate3d(50vw, 35vh, 0);
+  pointer-events: none;
+  z-index: -1;
+  will-change: transform;
+}
+
+/* Soft blobs drawn with a radial gradient instead of filter: blur() —
+   same look, a fraction of the GPU cost while they drift. */
 .ambient-blob {
   position: absolute;
-  width: min(38vw, 420px);
-  height: min(38vw, 420px);
+  width: min(60vw, 680px);
+  height: min(60vw, 680px);
   border-radius: 50%;
-  filter: blur(90px);
-  opacity: 0.16;
+  opacity: 0.2;
   pointer-events: none;
   z-index: 0;
   will-change: transform;
 }
 
 .ambient-blob--lavender {
-  background: var(--color-accent);
+  background: radial-gradient(circle, var(--color-accent) 0%, transparent 65%);
 }
 
 .ambient-blob--violet {
-  background: var(--color-accent-2);
+  background: radial-gradient(circle, var(--color-accent-2) 0%, transparent 65%);
 }
 
 .ambient-blob--about {

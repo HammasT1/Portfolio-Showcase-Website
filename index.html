@@ -76,6 +76,7 @@
   <div class="cursor-dot" id="cursor-dot"></div>
   <div class="cursor-ring" id="cursor-ring"><span class="cursor-label">View</span></div>
 
+  <div class="page-glow" id="page-glow" aria-hidden="true"></div>
   <div class="grain-overlay" aria-hidden="true"></div>
 
   <!-- ============ HEADER / NAV ============ -->
@@ -486,7 +487,7 @@
   </main>
 
   <!-- ============ PROJECT DETAIL OVERLAY (populated + morphed in via js/projects.js) ============ -->
-  <div class="project-detail" id="project-detail" aria-hidden="true">
+  <div class="project-detail" id="project-detail" aria-hidden="true" data-lenis-prevent>
     <button class="project-detail__close" id="project-detail-close" aria-label="Close case study" data-magnetic>
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6L6 18"/></svg>
     </button>

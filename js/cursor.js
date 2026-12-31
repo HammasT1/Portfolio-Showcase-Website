@@ -27,41 +27,81 @@ window.App = window.App || {};
     let ringY = mouseY;
     let glowX = mouseX;
     let glowY = mouseY;
-    const ringEase = 0.16;
-    const glowEase = 0.07;
+    // Snappier follow than before (0.16 / 0.07), tuned per 60Hz frame and
+    // scaled by real frame time below so high-refresh screens feel the same.
+    const ringEase = 0.32;
+    const glowEase = 0.14;
+    let last = performance.now();
+    let running = false;
+    let dotDirty = true;
 
-    window.addEventListener('mousemove', (e) => {
-      mouseX = e.clientX;
-      mouseY = e.clientY;
-      dot.style.transform = `translate(${mouseX}px, ${mouseY}px) translate(-50%, -50%)`;
-    });
+    const place = (el, x, y) => {
+      el.style.transform = `translate3d(${x}px, ${y}px, 0) translate(-50%, -50%)`;
+    };
 
-    function tick() {
-      ringX = App.utils.lerp(ringX, mouseX, ringEase);
-      ringY = App.utils.lerp(ringY, mouseY, ringEase);
-      ring.style.transform = `translate(${ringX}px, ${ringY}px) translate(-50%, -50%)`;
+    function tick(now) {
+      const dt = Math.min((now - last) / 16.667, 4);
+      last = now;
 
-      if (glow) {
-        glowX = App.utils.lerp(glowX, mouseX, glowEase);
-        glowY = App.utils.lerp(glowY, mouseY, glowEase);
-        glow.style.transform = `translate(${glowX}px, ${glowY}px) translate(-50%, -50%)`;
+      // Dot tracks 1:1, written once per frame rather than per mouse event.
+      if (dotDirty) {
+        place(dot, mouseX, mouseY);
+        dotDirty = false;
       }
 
+      const kr = 1 - Math.pow(1 - ringEase, dt);
+      ringX += (mouseX - ringX) * kr;
+      ringY += (mouseY - ringY) * kr;
+      place(ring, ringX, ringY);
+
+      if (glow) {
+        const kg = 1 - Math.pow(1 - glowEase, dt);
+        glowX += (mouseX - glowX) * kg;
+        glowY += (mouseY - glowY) * kg;
+        place(glow, glowX, glowY);
+      }
+
+      // Stop the loop once everything has settled; mousemove restarts it.
+      const settled =
+        Math.abs(mouseX - ringX) < 0.1 &&
+        Math.abs(mouseY - ringY) < 0.1 &&
+        (!glow || (Math.abs(mouseX - glowX) < 0.1 && Math.abs(mouseY - glowY) < 0.1));
+      if (settled) {
+        running = false;
+        return;
+      }
       requestAnimationFrame(tick);
     }
-    requestAnimationFrame(tick);
 
-    // Generic interactive elements
-    const hoverTargets = document.querySelectorAll('a, button, [data-cursor-hover]');
-    hoverTargets.forEach((el) => {
-      el.addEventListener('mouseenter', () => {
-        ring.classList.add('is-hover');
-        if (glow) glow.classList.add('is-hover');
-      });
-      el.addEventListener('mouseleave', () => {
-        ring.classList.remove('is-hover');
-        if (glow) glow.classList.remove('is-hover');
-      });
+    window.addEventListener(
+      'mousemove',
+      (e) => {
+        mouseX = e.clientX;
+        mouseY = e.clientY;
+        dotDirty = true;
+        if (!running) {
+          running = true;
+          last = performance.now();
+          requestAnimationFrame(tick);
+        }
+      },
+      { passive: true }
+    );
+
+    // Generic interactive elements — delegated, so elements rendered later
+    // (project cards, case-study content) get the hover state too.
+    const HOVER_SELECTOR = 'a, button, [data-cursor-hover]';
+    document.addEventListener('mouseover', (e) => {
+      const target = e.target.closest && e.target.closest(HOVER_SELECTOR);
+      if (!target || target.contains(e.relatedTarget)) return;
+      ring.classList.add('is-hover');
+      if (glow) glow.classList.add('is-hover');
+    });
+    document.addEventListener('mouseout', (e) => {
+      const target = e.target.closest && e.target.closest(HOVER_SELECTOR);
+      if (!target || target.contains(e.relatedTarget)) return;
+      ring.classList.remove('is-hover');
+      if (glow) glow.classList.remove('is-hover');
     });
 
     // "View" state for project cards — handled separately so it can

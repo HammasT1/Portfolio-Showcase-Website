@@ -30,7 +30,6 @@
   width: 220px;
   height: 220px;
   background: radial-gradient(circle, rgba(179, 136, 255, 0.16) 0%, rgba(123, 63, 228, 0.08) 45%, transparent 72%);
-  filter: blur(6px);
   display: none;
   opacity: 0.55;
   transition: opacity var(--dur-base) var(--ease-out-quart);
