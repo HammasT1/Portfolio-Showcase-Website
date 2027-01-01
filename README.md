@@ -258,7 +258,7 @@ Then visit `http://localhost:5500`.
 
 <img src="assets/pictures/profile.jpg" alt="Muhammad Hammas Rasheed" width="140" align="right" />
 
-**Muhammad Hammas Rasheed** — Flutter developer, 3+ years building offline-first, production-grade mobile apps with clean architecture and Riverpod/BLoC. Computer Science undergraduate at the University of Engineering & Technology, Taxila.
+**Muhammad Hammas Rasheed** — Flutter developer, 2+ years building offline-first, production-grade mobile apps with clean architecture and Riverpod/BLoC. Computer Science undergraduate at the University of Engineering & Technology, Taxila.
 
 - 📧 [muhammadhammasrasheed@gmail.com](mailto:muhammadhammasrasheed@gmail.com)
 - 💻 [github.com/HammasT1](https://github.com/HammasT1)
