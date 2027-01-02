@@ -131,6 +131,11 @@ window.App = window.App || {};
     return calendlyLoading;
   }
 
+  // A case study open underneath keeps page scrolling locked on its own.
+  function resumeScroll() {
+    if (App.startScroll && !document.body.classList.contains('no-scroll')) App.startScroll();
+  }
+
   function openBooking(e) {
     // Modified clicks (new tab, etc.) keep the normal link behaviour.
     if (e.metaKey || e.ctrlKey || e.shiftKey || e.button === 1) return;
@@ -145,14 +150,14 @@ window.App = window.App || {};
         const watcher = new MutationObserver(() => {
           if (!document.querySelector('.calendly-overlay')) {
             watcher.disconnect();
-            if (App.startScroll) App.startScroll();
+            resumeScroll();
           }
         });
         watcher.observe(document.body, { childList: true, subtree: true });
       })
       .catch(() => {
         // Script blocked (ad blocker, offline): fall back to a new tab.
-        if (App.startScroll) App.startScroll();
+        resumeScroll();
         window.open(CALENDLY_URL, '_blank', 'noopener');
       });
   }
@@ -169,8 +174,10 @@ window.App = window.App || {};
       }, (60 - new Date().getSeconds()) * 1000);
     }
 
-    document.querySelectorAll('#book-call, [data-book-call]').forEach((link) => {
-      link.addEventListener('click', openBooking);
+    // Delegated, so links rendered later (e.g. inside a case study) work too.
+    document.addEventListener('click', (event) => {
+      const link = event.target.closest('#book-call, [data-book-call]');
+      if (link) openBooking(event);
     });
   }
 

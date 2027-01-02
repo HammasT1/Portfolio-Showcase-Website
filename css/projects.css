@@ -202,7 +202,8 @@
   transform: translate(2px, -2px);
 }
 
-.project-card__repo-link--soon {
+.project-card__repo-link--soon,
+.project-card__repo-link--private {
   color: var(--color-text-dimmer);
   cursor: default;
 }

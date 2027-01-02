@@ -282,7 +282,12 @@ window.App = window.App || {};
                      View Repo
                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 17L17 7M17 7H9M17 7V15"/></svg>
                    </a>`
-                : `<span class="project-card__repo-link project-card__repo-link--soon">Repo coming soon</span>`
+                : project.links.private
+                  ? `<span class="project-card__repo-link project-card__repo-link--private">
+                       <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+                       Private repo
+                     </span>`
+                  : `<span class="project-card__repo-link project-card__repo-link--soon">Repo coming soon</span>`
             }
           </div>
         </div>
@@ -695,9 +700,15 @@ window.App = window.App || {};
               : ''
           }
           ${
-            !isRealLink(project.links.code) && !isRealLink(project.links.live) && !isRealLink(project.links.apk)
-              ? '<p class="project-detail__link-note">Links coming soon.</p>'
-              : ''
+            project.links.private
+              ? `<p class="project-detail__link-note">
+                   The source is in a private repo.
+                   <a href="https://calendly.com/muhammadhammas670/project-meeting" data-book-call>Book a call</a>
+                   and I'll walk you through the code.
+                 </p>`
+              : !isRealLink(project.links.code) && !isRealLink(project.links.live) && !isRealLink(project.links.apk)
+                ? '<p class="project-detail__link-note">Links coming soon.</p>'
+                : ''
           }
         </div>
       </div>

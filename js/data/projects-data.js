@@ -1,16 +1,13 @@
 /* ==========================================================================
    Project data for the Work section and the case-study overlay.
 
-   Six projects (Ben 10, Starbucks, Dino, Nike Shop, Pour, WalletFX) are
-   written from their real repos: README, pubspec.yaml and lib/ structure.
-   Numbers in `metrics` (tests, Dart files, release tag) were counted
-   from the repos in Dec 2026; refresh them if the repos change.
+   All seven projects are written from their real repos: README,
+   pubspec.yaml and lib/ structure. Numbers in `metrics` (tests, Dart
+   files, release tag) were counted from the repos in Dec 2026 / Jan 2027;
+   refresh them if the repos change.
 
-   PSL Cricket Companion and Tetrix have no public repo yet, so they're
-   still drafted from screenshots alone (see their PLACEHOLDER notes).
-
-   Dino Flutter's repo is private, so `links.code` stays '#' until it's
-   made public (a private link would 404 for visitors).
+   Dino Flutter's repo is private, so `links.code` stays '#' and
+   `links.private` shows a "Private repo" label plus a walkthrough offer.
 
    Fields
    - `image`: real screenshot in assets/projects/clean/, letterboxed.
@@ -223,8 +220,10 @@ App.projectsData = [
       { label: 'Live tuning', value: 'In-game physics panel' },
     ],
     links: {
-      // The repo is private: set this to https://github.com/HammasT1/dino-flutter once it's public.
+      // The repo is private. Once it's public, set `code` to its URL and
+      // remove `private` (which shows "Private repo" + a walkthrough offer).
       code: '#',
+      private: true,
     },
     image: 'assets/projects/clean/dino-flutter.png',
     video: 'assets/projects/videos/dino-flutter',
@@ -232,35 +231,81 @@ App.projectsData = [
     imageSeed: 3,
   },
   {
-    id: 'psl-cricket-companion',
+    id: 'neon-maze-chase',
     index: '04',
-    // PLACEHOLDER: confirm actual build year/duration
     year: '2026',
     duration: 'Personal Project',
     role: 'Solo Developer',
-    title: 'PSL Cricket Companion',
-    tagline: 'A Pakistan Super League companion app — fixtures, live-soon match cards, and standings.',
-    tags: ['Flutter', 'Dart', 'UI Design'],
+    title: 'Pac-Man: Neon Maze Chase',
+    tagline: 'A neon Pac-Man-style arcade game: endless levels, power mode, a saved top 10 and original audio.',
+    tags: ['Flutter', 'Game AI', 'CustomPainter'],
     summary:
-      'A PSL (Pakistan Super League) companion app UI — a home feed built around the next match, a scrollable upcoming-fixtures list, and bottom navigation into Teams and Standings.',
-    // PLACEHOLDER: written from the screenshot alone — confirm whether fixture/standings data is live (API-backed) or local/mock, and correct this paragraph accordingly.
+      'A maze-chase arcade game in the spirit of Pac-Man, restyled in neon. Steer with an on-screen joystick, clear every dot and dodge three enemies that get faster and smarter each level. Big dots start power mode and turn the chase around. Scores go into an offline top 10, and all music and sound effects are generated from scratch by a script in the repo.',
     problem:
-      'A sports companion app lives or dies on how fast you can answer "what\'s next" — the goal was a home screen that leads with the next match and countdown-style framing, rather than burying it in a generic list.',
+      'A maze game needs enemies that feel like they are hunting you without being unbeatable, a difficulty curve that keeps going level after level, and game state (lives, power timers, the leaderboard) that never gets into a broken state. All of it had to run on plain Flutter without a game engine.',
     approach:
-      'The home feed is anchored by a "Next Match" card (teams, format, date/time, venue, a LIVE SOON badge) above a scrollable list of upcoming fixtures in the same team-vs-team format, with bottom navigation handing off to dedicated Teams and Standings sections.',
+      'The maze is a 28×29 grid of walls, dots and power dots. Enemies move on a timer and pick the valid move that gets closest to the player, with a small chance of a random move so they stay beatable. In power mode the same logic runs in reverse and they flee. Each level shortens the move interval, the random-move chance and the power duration down to set limits. The player and enemies are drawn with CustomPainters, and a settings screen toggles music, sound effects and vibration separately.',
     architecture:
-      'A tab-based shell (Home / Teams / Standings / Settings) with the home tab built around a hero fixture card plus a scrollable fixture list.',
-    stack: ['Flutter', 'Dart', 'Bottom Navigation'],
+      'Four focused files: main.dart holds the start screen, the game loop and drawing; leaderboard.dart saves and ranks scores with shared_preferences; game_feedback.dart plays sounds and haptics behind an interface, so tests can swap in a fake; settings.dart stores the player\'s toggles. Periodic Timers drive enemy moves, the power countdown and the mouth animation, and all of them pause with the game.',
+    diagram: [
+      { layer: 'Screens', items: ['Start screen', 'Game board', 'Top 10', 'Settings'] },
+      { layer: 'Game loop', items: ['Enemy move timer', 'Power countdown', 'Collision checks', 'Difficulty curve'] },
+      { layer: 'Drawing & input', items: ['PacmanPainter', 'GhostPainter', 'flutter_joystick'] },
+      { layer: 'Services', items: ['Leaderboard (shared_preferences)', 'GameFeedback (audio, haptics)', 'GameSettings'] },
+    ],
+    challenge: {
+      title: 'Enemies that hunt, then run, with the same logic',
+      problem:
+        'Enemies need to chase convincingly, flee when the player is powered up, never get stuck in dead ends, and get harder each level, without writing a separate AI for each mode.',
+      solution:
+        'Every enemy scores its valid moves by straight-line distance to the player and takes the closest one; in power mode it takes the farthest instead, so one comparison flips the behaviour. Enemies never reverse while chasing, which stops them jittering in place, but turn around at dead ends. A level-based chance of a random move keeps them beatable.',
+    },
+    metrics: [
+      { label: 'Automated tests', value: '26' },
+      { label: 'Dart files', value: '4' },
+      { label: 'Latest release', value: 'v1.1.0' },
+      { label: 'CI/CD', value: 'APK on every tag' },
+    ],
+    stack: ['Flutter', 'Dart', 'CustomPainter', 'Timer game loop', 'flutter_joystick', 'shared_preferences', 'audioplayers', 'Python (sound generation)', 'GitHub Actions'],
     results: [
-      { label: 'Home Focus', value: 'Next-match hero card' },
-      { label: 'Fixtures', value: 'Scrollable upcoming list' },
-      { label: 'Navigation', value: '4-tab bottom nav' },
+      { label: 'Levels', value: 'Endless, faster each level' },
+      { label: 'Audio', value: 'Generated from scratch' },
+      { label: 'Scores', value: 'Offline top 10' },
     ],
     links: {
-      // PLACEHOLDER: repo link to be provided
-      code: '#',
+      code: 'https://github.com/HammasT1/Pacman_Flutter',
+      apk: 'https://github.com/HammasT1/Pacman_Flutter/releases/latest',
     },
-    image: 'assets/projects/clean/PSL-flutter.png',
+    // Real excerpts, pinned to a commit so the GitHub line links stay valid.
+    source: { repo: 'https://github.com/HammasT1/Pacman_Flutter', ref: 'a73ae4d3dd737ad78e6834af5b0f40f5042678bb' },
+    snippets: [
+      {
+        "title": "Chase or flee, one loop",
+        "file": "lib/main.dart",
+        "start": 415,
+        "end": 431,
+        "caption": "Each enemy scores its valid moves by distance to the player. Power mode flips one comparison, so the same loop that hunts you makes them run, and a level-based chance of a random move keeps them from feeling robotic.",
+        "code": "Offset newDirection;\nif (Random().nextDouble() < enemyRandomMoveChance(level)) {\n  newDirection = validMoves[Random().nextInt(validMoves.length)];\n} else {\n  Offset bestDirection = validMoves[0];\n  double bestDistance = isPowered ? -1 : double.infinity;\n  for (var dir in validMoves) {\n    int newRow = currentRow + dir.dy.toInt();\n    int newCol = currentCol + dir.dx.toInt();\n    double distance = sqrt(pow(playerRow - newRow, 2) + pow(playerCol - newCol, 2));\n    if (isPowered ? distance > bestDistance : distance < bestDistance) {\n      bestDistance = distance;\n      bestDirection = dir;\n    }\n  }\n  newDirection = bestDirection;\n}"
+      },
+      {
+        "title": "Difficulty curve",
+        "file": "lib/main.dart",
+        "start": 244,
+        "end": 251,
+        "caption": "Three pure functions define how each level gets harder, each clamped to a playable limit. Because they're pure, the tests check the curve directly.",
+        "code": "/// Delay between enemy moves. Lower is faster, down to a playable minimum.\nint enemyMoveInterval(int level) => max(140, 350 - (level - 1) * 30);\n\n/// Chance that an enemy moves randomly instead of chasing the player.\ndouble enemyRandomMoveChance(int level) => max(0.05, 0.2 - (level - 1) * 0.03);\n\n/// How long power mode lasts. It gets shorter each level, down to a minimum.\nint powerDuration(int level) => max(4000, 8000 - (level - 1) * 500);"
+      },
+      {
+        "title": "Crash-proof top 10",
+        "file": "lib/leaderboard.dart",
+        "start": 41,
+        "end": 57,
+        "caption": "A new score is inserted at its rank and trimmed to ten. Nothing is awaited between reading and writing, so two saves can't overwrite each other, and a damaged entry is skipped on load instead of breaking the list.",
+        "code": "static Future<int?> add(ScoreEntry entry) async {\n  if (entry.score <= 0) return null;\n  final prefs = await SharedPreferences.getInstance();\n\n  // Nothing is awaited between reading and updating the list, so two saves\n  // cannot overwrite each other.\n  final entries = _read(prefs);\n  final position = entries.where((other) => other.score >= entry.score).length;\n  if (position >= maxEntries) return null;\n  entries.insert(position, entry);\n  final saved = await prefs.setStringList(\n    storageKey,\n    entries.take(maxEntries).map((e) => e.encode()).toList(),\n  );\n  if (!saved) throw StateError('The score could not be saved.');\n  return position + 1;\n}"
+      }
+    ],
+    image: 'assets/projects/clean/neon-maze-chase.png',
+    video: 'assets/projects/videos/neon-maze-chase',
     gallery: [],
     imageSeed: 4,
   },
@@ -409,41 +454,8 @@ fillLevel = clamp(fillLevel + delta, 0.0, 1.0)`,
     imageSeed: 6,
   },
   {
-    id: 'tetrix',
-    index: '07',
-    // PLACEHOLDER: confirm actual build year/duration
-    year: '2026',
-    duration: 'Personal Project',
-    role: 'Solo Developer',
-    title: 'Tetrix',
-    tagline: 'A Tetris clone built from scratch in Flutter, with full on-screen touch controls.',
-    tags: ['Flutter', 'Dart', 'Game Loop'],
-    summary:
-      'A Tetris-style falling-block game rebuilt in Flutter — points, lines-cleared, level, and a next-piece preview on a classic handheld-style HUD, played entirely with on-screen touch controls.',
-    // PLACEHOLDER: written from the screenshot alone — confirm the actual game-loop/input implementation and correct this paragraph accordingly.
-    problem:
-      'Same challenge as this portfolio\'s other game rebuild (Dino Flutter): a falling-block game needs a real, continuously-ticking game loop — piece gravity, line-clear detection, level-based speed-up — which is a different discipline from UI animation work.',
-    approach:
-      'The board tracks points, lines cleared ("Cleans"), and level on a persistent HUD, with a next-piece preview so upcoming pieces are never a surprise. Touch controls are fully on-screen: a directional pad for movement/rotation and a dedicated drop button, alongside sound and pause/resume/reset controls.',
-    architecture:
-      'A hand-rolled falling-block game loop — a grid-based board, a piece-spawning/rotation system, and level-driven speed scaling — with input handled entirely through on-screen touch controls rather than gestures.',
-    stack: ['Flutter', 'Dart', 'Custom Game Loop', 'Touch Controls'],
-    results: [
-      { label: 'HUD', value: 'Points, Cleans, Level' },
-      { label: 'Preview', value: 'Next-piece indicator' },
-      { label: 'Input', value: 'Full on-screen controls' },
-    ],
-    links: {
-      // PLACEHOLDER: repo link to be provided
-      code: '#',
-    },
-    image: 'assets/projects/clean/tetris-flutter.png',
-    gallery: [],
-    imageSeed: 7,
-  },
-  {
     id: 'walletfx',
-    index: '08',
+    index: '07',
     year: '2026',
     duration: 'Personal Project',
     role: 'Solo Developer',
